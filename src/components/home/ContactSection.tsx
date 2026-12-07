@@ -1,77 +1,88 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Mail, Download, ArrowUpRight, Code2 } from 'lucide-react';
+import { Mail, FileText, ArrowUpRight, Globe } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import Link from 'next/link';
 
+const RESUME_URL =
+  'https://drive.google.com/file/d/1mwfczpU8SnQQAA8i27aNXnA0XxRSMhnk/view?usp=drive_link';
+
 export default function ContactSection() {
   return (
-    <section id="contact" className="py-24 relative overflow-hidden">
-      
-      {/* Background Orbs */}
-      <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-primary/10 rounded-full blur-[80px] -translate-y-1/2 -z-10" />
-      <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-accent/10 rounded-full blur-[80px] -translate-y-1/2 -z-10" />
-
-      <div className="container mx-auto px-6 max-w-4xl text-center">
-        
+    <section id="contact" className="bg-espresso py-20 sm:py-24">
+      <div className="container mx-auto px-5 sm:px-6 max-w-4xl">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="glass-card rounded-3xl p-8 md:p-16 border border-white/10 relative overflow-hidden"
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.45 }}
+          className="editorial-card-dark rounded-3xl p-8 sm:p-12 md:p-14 text-center space-y-8"
         >
-          {/* Top Edge Glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
-
-          <Code2 className="w-12 h-12 text-primary/50 mx-auto mb-6" />
-          
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-6">
-            Ready to scale your <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">AI Infrastructure?</span>
-          </h2>
-          
-          <p className="text-foreground/70 text-lg mb-10 max-w-2xl mx-auto">
-            Currently open to new opportunities. Whether you need a robust RAG pipeline, scalable microservices, or an intelligent agentic workflow—let's build it.
-          </p>
+          <div className="space-y-3">
+            <span className="text-xs font-mono uppercase tracking-[0.22em] text-mustard block">
+              Chapter Closing · Deploy Me
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-semibold text-ivory tracking-tight leading-tight">
+              Ready to ship AI that survives contact with production?
+            </h2>
+            <p className="text-base sm:text-lg text-ivory/80 max-w-2xl mx-auto leading-relaxed">
+              Open to Applied AI Engineer and Forward Deployed Engineering opportunities—building grounded RAG systems, agentic workflows, and full-stack AI interfaces.
+            </p>
+          </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link 
-              href="mailto:contact@example.com"
-              className="w-full sm:w-auto relative group px-8 py-4 font-medium text-white bg-primary rounded-xl overflow-hidden transition-all hover:scale-[1.02]"
+            <a
+              href="mailto:chandratej1947@gmail.com"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-sm sm:text-base font-semibold rounded-md bg-terracotta text-espresso hover:bg-mustard transition-colors shadow-sm"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity" />
-              <span className="relative flex items-center justify-center gap-2">
-                <Mail size={18} />
-                Initialize Connection
-              </span>
-            </Link>
+              <Mail size={18} aria-hidden="true" />
+              <span>chandratej1947@gmail.com</span>
+            </a>
 
-            <Link 
-              href="https://drive.google.com/file/d/1mwfczpU8SnQQAA8i27aNXnA0XxRSMhnk/view?usp=drive_link"
+            <Link
+              href={RESUME_URL}
               target="_blank"
-              className="w-full sm:w-auto px-8 py-4 font-medium text-foreground hover:text-white bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/10 rounded-xl transition-all flex items-center justify-center gap-2"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-sm sm:text-base font-medium rounded-md bg-espresso text-ivory border border-ivory/25 hover:border-mustard hover:text-mustard transition-colors"
             >
-              <Download size={18} />
-              Download Resume
+              <FileText size={18} aria-hidden="true" />
+              <span>View Résumé</span>
             </Link>
           </div>
 
-          <div className="mt-12 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-6">
-            <Link href="https://github.com/chandratej0510" target="_blank" className="flex items-center gap-2 text-sm text-foreground/60 hover:text-primary transition-colors">
-              <FaGithub size={20} />
-              <span>GitHub</span>
-              <ArrowUpRight size={14} />
-            </Link>
-            <Link href="https://linkedin.com/in/chandratej007" target="_blank" className="flex items-center gap-2 text-sm text-foreground/60 hover:text-accent transition-colors">
-              <FaLinkedin size={20} />
+          <div className="pt-6 border-t border-ivory/12 flex flex-wrap items-center justify-center gap-6 text-sm text-ivory/80">
+            <Link
+              href="https://www.linkedin.com/in/chandratej007/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 hover:text-mustard transition-colors"
+            >
+              <FaLinkedin size={18} aria-hidden="true" />
               <span>LinkedIn</span>
-              <ArrowUpRight size={14} />
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+
+            <Link
+              href="https://github.com/chandratej0510"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 hover:text-mustard transition-colors"
+            >
+              <FaGithub size={18} aria-hidden="true" />
+              <span>GitHub</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+
+            <Link
+              href="https://chandratej.com"
+              className="inline-flex items-center gap-2 hover:text-mustard transition-colors"
+            >
+              <Globe size={17} aria-hidden="true" />
+              <span>chandratej.com</span>
             </Link>
           </div>
         </motion.div>
-
       </div>
     </section>
   );

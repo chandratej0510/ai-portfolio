@@ -3,146 +3,153 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowRight, Download, Terminal, Database, Network } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
+
+const RESUME_URL =
+  'https://drive.google.com/file/d/1mwfczpU8SnQQAA8i27aNXnA0XxRSMhnk/view?usp=drive_link';
 
 export default function Hero() {
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center pt-20 pb-16 overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[100px] -z-10" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent/20 rounded-full blur-[100px] -z-10" />
+    <section
+      id="home"
+      className="relative bg-espresso pt-28 pb-16 sm:pt-32 sm:pb-24 overflow-hidden"
+    >
+      {/* Subtle warm editorial ambient wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-0 w-[34rem] h-[34rem] rounded-full bg-terracotta/10 blur-[120px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 -left-24 w-[28rem] h-[28rem] rounded-full bg-mustard/8 blur-[120px]"
+      />
 
-      <div className="container mx-auto px-6 max-w-7xl">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
-          
-          {/* Left Side: Content */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
+      <div className="container mx-auto px-5 sm:px-6 max-w-7xl relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Editorial Column */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="flex flex-col space-y-8"
+            transition={{ duration: 0.55 }}
+            className="min-w-0 lg:col-span-7 flex flex-col space-y-7"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 w-fit backdrop-blur-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
+            {/* Chapter Eyebrow */}
+            <div className="inline-flex items-center gap-3 w-fit">
+              <span className="h-px w-8 bg-terracotta" aria-hidden="true" />
+              <span className="text-xs font-mono uppercase tracking-[0.22em] text-mustard">
+                THE FDE CHRONICLES — CHAPTER 01
               </span>
-              <span className="text-xs font-mono text-foreground/80">Available for new opportunities</span>
             </div>
 
-            <div className="space-y-4">
-              <h1 className="text-5xl lg:text-7xl font-bold tracking-tight text-foreground leading-[1.1]">
-                Building Deployable <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-blue-400 to-accent">
-                  AI Systems
+            {/* Headline */}
+            <div className="space-y-5">
+              <h1 className="font-serif text-[clamp(2.35rem,1.2rem+3.05vw,3.95rem)] font-semibold tracking-tight text-ivory leading-[1.08]">
+                Everyone wants AI.
+                <br />
+                <span className="italic text-terracotta">
+                  Someone has to deploy it.
                 </span>
               </h1>
-              <p className="text-lg lg:text-xl text-foreground/70 max-w-xl leading-relaxed">
-                Applied AI Engineer focused on RAG, LLMs, semantic search, AI agents, FastAPI, Angular, Firebase, and scalable AI workflows.
-              </p>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-4">
-              <Link 
-                href="#projects" 
-                className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 font-medium text-white bg-primary rounded-lg overflow-hidden transition-all hover:scale-[1.02]"
-              >
-                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <span className="relative flex items-center gap-2">
-                  View Projects
-                  <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                </span>
-              </Link>
-              
-              <Link 
-                href="https://github.com/chandratej0510" 
-                target="_blank"
-                className="inline-flex items-center justify-center p-3 text-foreground/70 hover:text-foreground bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all hover:scale-[1.02]"
-                aria-label="GitHub"
-              >
-                <FaGithub size={20} />
-              </Link>
-              
-              <Link 
-                href="https://linkedin.com/in/chandratej007" 
-                target="_blank"
-                className="inline-flex items-center justify-center p-3 text-foreground/70 hover:text-foreground bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all hover:scale-[1.02]"
-                aria-label="LinkedIn"
-              >
-                <FaLinkedin size={20} />
-              </Link>
-              
-              <Link 
-                href="https://drive.google.com/file/d/1mwfczpU8SnQQAA8i27aNXnA0XxRSMhnk/view?usp=drive_link" 
-                target="_blank"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 font-medium text-foreground/80 hover:text-foreground bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all hover:scale-[1.02]"
-              >
-                <Download size={18} />
-                <span>Resume</span>
-              </Link>
-            </div>
-
-            <div className="pt-8 border-t border-white/10">
-              <p className="text-sm text-foreground/50 mb-4 font-mono">Tech Stack / Expertise</p>
-              <div className="flex items-center gap-6">
-                <div className="flex items-center gap-2 text-foreground/70">
-                  <Terminal size={18} className="text-primary" />
-                  <span className="text-sm font-medium">FastAPI & Python</span>
-                </div>
-                <div className="flex items-center gap-2 text-foreground/70">
-                  <Database size={18} className="text-accent" />
-                  <span className="text-sm font-medium">Vector DBs & RAG</span>
-                </div>
-                <div className="flex items-center gap-2 text-foreground/70">
-                  <Network size={18} className="text-blue-400" />
-                  <span className="text-sm font-medium">AI Agents</span>
-                </div>
+              {/* Identity & Role */}
+              <div className="pt-2 space-y-1.5 border-l-2 border-sage/60 pl-4">
+                <p className="font-serif text-xl sm:text-2xl font-medium text-ivory">
+                  Chandra Teja Akkala
+                </p>
+                <p className="text-sm sm:text-base text-ivory/85 font-medium">
+                  Applied AI Engineer | Forward Deployed Engineering Focus
+                </p>
+                <p className="font-hand text-2xl text-sage pt-0.5">
+                  Less hype. More deployment.
+                </p>
               </div>
             </div>
-          </motion.div>
 
-          {/* Right Side: Image / Visual */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="relative lg:ml-auto w-full max-w-md mx-auto"
-          >
-            {/* Holographic glowing borders & container */}
-            <div className="relative aspect-[4/5] rounded-2xl glow-border p-1">
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-accent/20 rounded-2xl" />
-              
-              <div className="relative w-full h-full rounded-2xl overflow-hidden glass z-10 border border-white/10">
-                <Image
-                  src="/profile-v5.png"
-                  alt="Applied AI Engineer"
-                  fill
-                  className="object-cover opacity-90 mix-blend-lighten"
-                  priority
+            {/* Primary Actions */}
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <Link
+                href="#projects"
+                className="group inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-semibold rounded-md bg-terracotta text-espresso hover:bg-mustard transition-colors shadow-sm"
+              >
+                <span>Explore My Work</span>
+                <ArrowRight
+                  size={17}
+                  className="group-hover:translate-x-0.5 transition-transform"
+                  aria-hidden="true"
                 />
-                
-                {/* Tech overlay elements */}
-                <div className="absolute top-4 right-4 glass-card px-3 py-1.5 rounded-lg border border-primary/30 flex items-center gap-2 animate-pulse">
-                  <div className="w-2 h-2 rounded-full bg-green-400" />
-                  <span className="text-xs font-mono text-primary-foreground">System Online</span>
-                </div>
-                
-                <div className="absolute bottom-4 left-4 right-4 glass-card p-3 rounded-lg border border-accent/30 backdrop-blur-md">
-                  <div className="flex items-center justify-between">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] text-accent font-mono uppercase">Current Task</span>
-                      <span className="text-sm font-medium">Optimizing RAG Pipeline</span>
-                    </div>
-                    <div className="w-8 h-8 rounded-full border border-accent/50 flex items-center justify-center">
-                      <span className="text-xs">98%</span>
-                    </div>
-                  </div>
-                </div>
+              </Link>
+
+              <Link
+                href={RESUME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-medium rounded-md bg-walnut text-ivory border border-ivory/25 hover:border-mustard hover:text-mustard transition-colors"
+              >
+                <FileText size={17} aria-hidden="true" />
+                <span>View Résumé</span>
+              </Link>
+
+              <div className="flex items-center gap-2.5 sm:ml-2">
+                <Link
+                  href="https://github.com/chandratej0510"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub profile"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-walnut border border-ivory/18 text-ivory/80 hover:text-mustard hover:border-mustard transition-colors"
+                >
+                  <FaGithub size={19} aria-hidden="true" />
+                </Link>
+                <Link
+                  href="https://www.linkedin.com/in/chandratej007/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn profile"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-walnut border border-ivory/18 text-ivory/80 hover:text-mustard hover:border-mustard transition-colors"
+                >
+                  <FaLinkedin size={19} aria-hidden="true" />
+                </Link>
               </div>
+            </div>
+
+            {/* Subtle editorial colophon note */}
+            <div className="pt-4 border-t border-ivory/12 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-taupe">
+              <span>RAG &amp; Hybrid Retrieval</span>
+              <span aria-hidden="true">·</span>
+              <span>Agentic Workflows</span>
+              <span aria-hidden="true">·</span>
+              <span>FastAPI, Next.js &amp; Angular</span>
             </div>
           </motion.div>
 
+          {/* Right Editorial Illustration Plate */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.12 }}
+            className="min-w-0 lg:col-span-5"
+          >
+            <figure className="relative max-w-md mx-auto lg:ml-auto">
+              <div className="rounded-2xl p-2.5 bg-walnut border border-ivory/18 shadow-2xl">
+                <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden border border-ivory/12 bg-espresso">
+                  <Image
+                    src="/illustrations/hero-workspace.jpg"
+                    alt="Warm editorial illustration of Chandra working late at a walnut desk with an espresso mug, sage plant, tungsten lamp, and system architecture diagram on screen"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover"
+                  />
+                </div>
+                <figcaption className="pt-3 pb-1 px-2 flex items-center justify-between gap-3 text-xs font-mono text-taupe">
+                  <span>FIG. 01 — DEPLOYMENT DESK</span>
+                  <span className="font-hand text-base text-mustard">
+                    coffee &gt; hype
+                  </span>
+                </figcaption>
+              </div>
+            </figure>
+          </motion.div>
         </div>
       </div>
     </section>

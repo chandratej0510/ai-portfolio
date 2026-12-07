@@ -1,10 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  X, ExternalLink, Cpu, Database, TrendingUp, Clock, 
-  DollarSign, CheckCircle2, Shield, Network, Server, ArrowRight
+import { useEffect, useRef, useState } from 'react';
+import {
+  X,
+  ExternalLink,
+  Cpu,
+  CheckCircle2,
+  Shield,
+  Network,
+  Server,
 } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa';
 
@@ -13,7 +17,7 @@ interface CaseStudiesModalProps {
   onClose: () => void;
 }
 
-interface Metric {
+interface SystemProfileItem {
   label: string;
   value: string;
   sub: string;
@@ -29,12 +33,14 @@ interface Decision {
 interface CaseStudyData {
   title: string;
   subtitle: string;
+  classification: 'Prototype' | 'Proposed Concept';
   role: string;
   summary: string;
-  github: string;
-  demo: string;
+  github?: string;
+  demo?: string;
   techStack: string[];
-  metrics: Metric[];
+  systemProfile: SystemProfileItem[];
+  asciiFlow: string;
   pipeline: { step: string; desc: string }[];
   decisions: Decision[];
   bottlenecks: { title: string; solution: string }[];
@@ -43,467 +49,607 @@ interface CaseStudyData {
 const caseStudies: Record<string, CaseStudyData> = {
   'resume-screener': {
     title: 'AI Resume Screener',
-    subtitle: 'LLM & Semantic Matching Platform',
-    role: 'Lead Applied AI Engineer',
-    summary: 'A semantic resume ranking engine engineered to eliminate ATS keyword constraints by mapping career profiles and job descriptions into a shared high-density vector space, providing context-aware match scoring.',
+    subtitle: 'Semantic Candidate Ranking Platform',
+    classification: 'Prototype',
+    role: 'Author · Applied AI Prototype',
+    summary:
+      'A semantic resume ranking prototype designed to look beyond exact ATS keyword matching by encoding job descriptions and candidate resumes into shared dense vectors for cosine similarity ranking.',
     github: 'https://github.com/chandratej0510/ai-resume-screener',
     demo: 'https://ai-resume-screener-red-six.vercel.app/',
-    techStack: ['Python', 'FastAPI', 'Sentence Transformers', 'Angular 19', 'FAISS', 'PyMuPDF'],
-    metrics: [
-      { label: 'Embedding Latency', value: '42ms', sub: 'Local Sentence-Transformers' },
-      { label: 'Retrieval Recall@10', value: '96.4%', sub: 'vs 71% with keyword ATS' },
-      { label: 'Operational Cost', value: '$0.00', sub: 'Self-hosted CPU embeddings' }
+    techStack: ['Python', 'FastAPI', 'Sentence-Transformers', 'Angular 18', 'scikit-learn', 'pypdf'],
+    systemProfile: [
+      { label: 'Stage', value: 'Prototype', sub: 'Open-source repo & Vercel demo' },
+      { label: 'Embedding Model', value: 'all-MiniLM-L6-v2', sub: 'Local Sentence-Transformers' },
+      { label: 'Scoring Method', value: 'Cosine Similarity', sub: 'scikit-learn vector comparison' },
     ],
+    asciiFlow: `[PDF Uploads + JD] ──► [Angular 18 UI] ──► [FastAPI Match Endpoint]
+                                                    │
+                                                    ▼
+                                            [pypdf Parser]
+                                                    │
+                                                    ▼
+                                      [Sentence-Transformer Model]
+                                                    │
+                                                    ▼
+[Ranked Results UI] ◄── [JSON Match Scores] ◄── [Cosine Similarity]`,
     pipeline: [
-      { step: 'Ingestion & Parsing', desc: 'Resumes are uploaded via Angular UI, parsed with PyMuPDF, and cleaned of format-specific layout structures.' },
-      { step: 'Text Chunking', desc: 'Document sections are isolated (Skills, Experience, Projects) using text pattern recognition to preserve paragraph context.' },
-      { step: 'Semantic Embeddings', desc: 'Processes text blocks through a local `all-MiniLM-L6-v2` transformer model, producing 384-dimension embeddings.' },
-      { step: 'Vector Indexing', desc: 'Indexes embeddings using FAISS (IndexFlatL2) for sub-millisecond similarity comparison calculations.' },
-      { step: 'Matching & Rank', desc: 'Computes cosine similarity against the target job description vector, returning normalized scores (0-100%).' }
+      {
+        step: 'Multipart Upload & Validation',
+        desc: 'Candidates PDFs and the target job description are uploaded from the Angular 18 UI to a typed FastAPI endpoint.',
+      },
+      {
+        step: 'PDF Text Extraction',
+        desc: 'The parser service extracts raw text streams from uploaded PDF files via pypdf.',
+      },
+      {
+        step: 'Semantic Encoding',
+        desc: 'Both the job description and extracted resume text are encoded locally using Sentence-Transformers (all-MiniLM-L6-v2).',
+      },
+      {
+        step: 'Similarity Ranking',
+        desc: 'Pairwise cosine similarity is computed with scikit-learn to return ranked candidate match results to the frontend.',
+      },
     ],
     decisions: [
       {
-        title: 'Embedding Model Deployment',
-        choice: 'Local all-MiniLM-L6-v2 (CPU)',
-        alternative: 'Cloud OpenAI text-embedding-3-small',
-        reason: 'Using a local embedding model avoids network roundtrip overhead (~300ms) and per-token API charges. Flat CPU inference runs under 45ms, perfect for batch parsing without scaling costs.'
+        title: 'Local Sentence-Transformers vs. External Embedding APIs',
+        choice: 'Local all-MiniLM-L6-v2 inference',
+        alternative: 'Per-request cloud embedding API calls',
+        reason:
+          'Running Sentence-Transformers directly inside the FastAPI service avoids external API keys and per-token billing for prototype evaluation while keeping the architecture self-contained.',
       },
       {
-        title: 'Vector Matching Engine',
-        choice: 'In-Memory FAISS IndexFlatL2',
-        alternative: 'Managed Pinecone or Qdrant cluster',
-        reason: 'Recruiting pools for single job descriptions rarely exceed 10,000 resumes. An in-memory FAISS flat index provides instant L2 comparisons in RAM, avoiding cloud db hosting expenses and remote API latency.'
-      }
+        title: 'Direct Cosine Scoring vs. Managed Vector DB',
+        choice: 'In-process scikit-learn cosine similarity',
+        alternative: 'Hosted vector database cluster',
+        reason:
+          'Evaluating a batch of candidate resumes against one job description is a bounded in-memory operation, removing external vector DB provisioning overhead.',
+      },
     ],
     bottlenecks: [
       {
-        title: 'Diverse Resume Formats (PDF/DOCX)',
-        solution: 'Built a customized raw-text normalizer on top of PyMuPDF to extract multi-column resume layouts linearly, avoiding scrambled paragraphs which disrupt transformer attention spans.'
-      }
-    ]
+        title: 'Variable PDF Layout & Formatting',
+        solution:
+          'Isolated PDF parsing into a dedicated service module with text normalization so layout artifacts do not distort downstream embedding similarity.',
+      },
+    ],
   },
   'career-os': {
     title: 'AI Career Intelligence Platform',
-    subtitle: 'Next-Gen Career OS',
-    role: 'Full-Stack & Systems Engineer',
-    summary: 'A reactive dashboard and automated job application management platform with integrated real-time pipelines, optimized to sync pipeline transitions and aggregate stats instantly.',
+    subtitle: 'Application Tracking & NLP Matcher',
+    classification: 'Prototype',
+    role: 'Author · Full-Stack AI Prototype',
+    summary:
+      'A prototype career tracking and resume-to-role analysis platform combining an Angular 19 Signals/CDK Kanban frontend with a Python FastAPI NLP backend.',
     github: 'https://github.com/chandratej0510/ai-career-platform',
     demo: 'https://ai-career-platform-pink-nine.vercel.app/',
-    techStack: ['Angular 19', 'Firebase Auth', 'Cloud Firestore', 'TypeScript', 'RxJS', 'Tailwind CSS'],
-    metrics: [
-      { label: 'Render Latency', value: '16ms', sub: 'Optimistic UI state updates' },
-      { label: 'Data Sync Latency', value: '120ms', sub: 'Firestore WebSockets' },
-      { label: 'Client Bundle Size', value: '185KB', sub: 'Tree-shaken Angular CLI build' }
+    techStack: ['Angular 19', 'TypeScript', 'Tailwind CSS', 'Chart.js', 'FastAPI', 'Sentence-Transformers', 'pypdf'],
+    systemProfile: [
+      { label: 'Stage', value: 'Prototype', sub: 'Microservice repo & Vercel UI' },
+      { label: 'Frontend Architecture', value: 'Angular 19 Signals', sub: 'Standalone components & CDK' },
+      { label: 'NLP Backend', value: 'FastAPI Service', sub: 'Skill extraction & role matching' },
     ],
+    asciiFlow: `[Angular 19 Dashboard + Kanban] ──► [FastAPI ML Backend]
+             │                               │
+     [Chart.js Analytics]            [pypdf + Ontology Parser]
+                                             │
+                                             ▼
+                                 [Sentence-Transformers Match]`,
     pipeline: [
-      { step: 'Reactive Auth State', desc: 'Firebase Authentication creates a secure user session, mapped directly to granular user documents.' },
-      { step: 'Data Connection', desc: 'Sets up a persistent WebSocket stream using Cloud Firestore SDK, bypasses traditional HTTP polling.' },
-      { step: 'RxJS Event Stream', desc: 'Pipes DB updates into RxJS streams, feeding Angular 19 reactive inputs for direct DOM updates.' },
-      { step: 'Optimistic Mutations', desc: 'When dragging jobs between Kanban columns, the UI updates instantly before server write confirmation.' },
-      { step: 'Automated Metrics', desc: 'Triggers atomic document counts to calculate real-time conversion rates without parsing histories.' }
+      {
+        step: 'Application Pipeline State',
+        desc: 'Angular 19 standalone components and Signals manage interactive Kanban transitions and Chart.js analytics.',
+      },
+      {
+        step: 'Resume & JD Ingestion',
+        desc: 'Uploaded PDF resumes are parsed with pypdf and normalized alongside pasted job descriptions.',
+      },
+      {
+        step: 'Skill Extraction & Classification',
+        desc: 'Regex ontology matching identifies present and missing technical skills while semantic similarity classifies role archetypes.',
+      },
+      {
+        step: 'Structured Gap Feedback',
+        desc: 'Returns match scores and missing keyword signals to guide application tailoring.',
+      },
     ],
     decisions: [
       {
-        title: 'Real-Time Sync Architecture',
-        choice: 'Cloud Firestore SDK Listeners',
-        alternative: 'REST API + Custom WebSockets Server',
-        reason: 'Firestore SDK provides out-of-the-box offline caching and automated local data synchronization. It reduces backend operational complexity, handling connection drops transparently.'
+        title: 'Angular Signals vs. Heavy Store Boilerplate',
+        choice: 'Angular 19 Signals + feature services',
+        alternative: 'Full NgRx action/reducer boilerplate',
+        reason:
+          'Signals keep Kanban interactions and dashboard metrics reactive with minimal ceremony and clean module boundaries.',
       },
       {
-        title: 'State Synchronization',
-        choice: 'RxJS Streams + Angular Signals',
-        alternative: 'Traditional NgRx Store Boilerplate',
-        reason: 'For dynamic career dashboards, Angular 19 signals combined with RxJS streams offer granular change detection, avoiding the boilerplate of NgRx while keeping the rendering thread under 60fps.'
-      }
+        title: 'Decoupled FastAPI NLP Microservice',
+        choice: 'Dedicated Python backend for ML inference',
+        alternative: 'Browser-side heuristic matching only',
+        reason:
+          'Separating Python ML dependencies (Sentence-Transformers, pypdf) from the Angular build keeps the frontend lightweight and modular.',
+      },
     ],
     bottlenecks: [
       {
-        title: 'Aggregating Conversion Metrics On-The-Fly',
-        solution: 'Instead of query-aggregating user analytics dynamically (which increases reads and latency), we designed denormalized counter documents. Writes to the database trigger atomic updates, lowering read requirements to a single fast document fetch.'
-      }
-    ]
+        title: 'Unstructured Job Descriptions',
+        solution:
+          'Paired semantic similarity with structured regex ontology extraction so missing concrete skills are surfaced clearly alongside overall alignment.',
+      },
+    ],
   },
   'legal-copilot': {
     title: 'Legal Contract Copilot',
-    subtitle: 'Auditable Enterprise RAG Platform',
-    role: 'Lead AI Infrastructure Engineer',
-    summary: 'A secure, high-precision document search and comparative analysis platform for enterprise legal agreements. Features a hybrid retrieval engine (BM25 + FAISS via RRF) and token-level citation grounding.',
+    subtitle: 'Auditable Hybrid RAG Prototype',
+    classification: 'Prototype',
+    role: 'Author · RAG Systems Prototype',
+    summary:
+      'An auditable document intelligence prototype built to demonstrate grounded citation verification, hybrid FAISS + BM25 search via Reciprocal Rank Fusion, and pluggable local/cloud model fallback.',
     github: 'https://github.com/chandratej0510/enterprise-rag-assistant',
     demo: 'https://enterprise-rag-assistant-gules.vercel.app',
-    techStack: ['FastAPI', 'Next.js 16', 'FAISS', 'BM25', 'OpenAI API', 'Sentence Transformers', 'Cross-Encoder'],
-    metrics: [
-      { label: 'Hybrid Retrieval Latency', value: '25ms', sub: 'Parallel FAISS + BM25 execution' },
-      { label: 'Rerank Latency', value: '140ms', sub: 'ms-marco-MiniLM Cross-Encoder' },
-      { label: 'Citation Accuracy', value: '100%', sub: 'Source token matching precision' }
+    techStack: ['FastAPI', 'Next.js 16', 'FAISS', 'BM25', 'SQLite', 'OpenAI API', 'Sentence-Transformers', 'Cross-Encoder'],
+    systemProfile: [
+      { label: 'Stage', value: 'Prototype', sub: 'Includes simulated connectors' },
+      { label: 'Retrieval Strategy', value: 'FAISS + BM25 (RRF)', sub: 'Dense + lexical hybrid fusion' },
+      { label: 'Inference Strategy', value: 'Pluggable Dual-Mode', sub: 'Local PyTorch / OpenAI fallback' },
     ],
+    asciiFlow: `[Contract Ingestion] ──► [SQLite Chunks] ──► [Dual Indexing]
+                                                   │
+                                    ┌──────────────┴──────────────┐
+                                    ▼                             ▼
+                              [BM25 Lexical]               [FAISS Dense]
+                                    └──────────────┬──────────────┘
+                                                   ▼
+                                       [Reciprocal Rank Fusion]
+                                                   │
+                                                   ▼
+[Click-to-Scroll Citations] ◄── [Next.js 16] ◄── [Cross-Encoder / LLM]`,
     pipeline: [
-      { step: 'Sectional Document Parsing', desc: 'Scans legal agreements and isolates clauses (e.g. Termination, Liability) using Regex-driven header grouping.' },
-      { step: 'Dual Index Ingestion', desc: 'Generates TF-IDF BM25 indexes for keyword match alongside dense vector models (FAISS flat inner-product).' },
-      { step: 'Hybrid Retrieval & RRF', desc: 'Queries both indexes in parallel, merging candidate scores using Reciprocal Rank Fusion (RRF).' },
-      { step: 'Cross-Encoder Reranking', desc: 'Re-evaluates top 15 candidates via a local Cross-Encoder to evaluate strict context alignment.' },
-      { step: 'LLM Generation & Grounding', desc: 'Feeds final contexts to GPT-4o-mini, then runs a citation mapper to match output terms back to text positions.' }
+      {
+        step: 'Sectional Document Parsing',
+        desc: 'Extracts contract sections and stores structured document chunks in SQLite.',
+      },
+      {
+        step: 'Dual Indexing (Dense + Lexical)',
+        desc: 'Builds both a FAISS vector index for semantic meaning and a BM25 index for exact clause numbers and legal terms.',
+      },
+      {
+        step: 'Reciprocal Rank Fusion & Reranking',
+        desc: 'Merges FAISS and BM25 candidates using RRF, then reranks via local Cross-Encoder or OpenAI fallback.',
+      },
+      {
+        step: 'Citation Grounding & Reader Sync',
+        desc: 'Maps generated answers back to source paragraphs so clicking a citation scrolls directly to the highlighted passage.',
+      },
     ],
     decisions: [
       {
-        title: 'Retrieval Strategy Selection',
-        choice: 'Hybrid Search (BM25 + Dense FAISS)',
-        alternative: 'Dense Vector-Only Retrieval',
-        reason: 'Legal queries often require matching exact identifiers (e.g. "Section 12(b)(iv)"). Dense vectors generalize these references away, whereas hybrid search guarantees exact string matches without sacrificing semantic meaning.'
+        title: 'Hybrid Search (FAISS + BM25) vs. Dense-Only Search',
+        choice: 'Hybrid retrieval merged with RRF',
+        alternative: 'Vector-only semantic similarity',
+        reason:
+          'Contract queries often target exact section identifiers or legal terms where lexical BM25 precision complements semantic retrieval.',
       },
       {
-        title: 'Pluggable Inference Tier',
-        choice: 'Cloud API with Automatic Local Fallback',
-        alternative: 'Cloud-Only (OpenAI/Cohere Rerank)',
-        reason: 'Provides enterprise reliability. Under standard traffic, uses OpenAI for premium LLM outputs and reranking. If API quotas are exceeded, fallback triggers boot up local CPU Sentence-Transformers and Cross-Encoders.'
-      }
+        title: 'Infrastructure-Aware Local/Cloud Fallback',
+        choice: 'Runtime check switching between local PyTorch and OpenAI API',
+        alternative: 'Hardcoded local-only or cloud-only dependencies',
+        reason:
+          'Allows local Sentence-Transformers and Cross-Encoder execution when PyTorch is present while falling back cleanly to OpenAI APIs under constrained cloud memory limits.',
+      },
     ],
     bottlenecks: [
       {
-        title: 'Hallucinated Source References',
-        solution: 'Built a citation post-processor. Rather than relying on the LLM to write citations, we query and verify output text spans against retrieved document chunks via sliding-window character similarity, returning highlight coordinates to the Next.js viewer.'
-      }
-    ]
-  }
+        title: 'Preventing Unverifiable Citations in LLM Answers',
+        solution:
+          'Coupled answers with an interactive Legal Document Reader panel that links citations directly to stored chunk positions.',
+      },
+    ],
+  },
+  'gas-station-os': {
+    title: 'AI Gas Station Operating System',
+    subtitle: 'Forecourt Operations Concept Blueprint',
+    classification: 'Proposed Concept',
+    role: 'System Architect · Proposed Concept',
+    summary:
+      'A proposed architectural concept—not yet implemented in production—for helping multi-site or independent fuel station operators unify tank telemetry, POS exception triage, vendor restocking, and human-approved pricing workflows.',
+    techStack: ['Proposed Architecture', 'Event Ingestion', 'RAG SOP Copilot', 'Human-in-the-Loop Controls', 'FastAPI'],
+    systemProfile: [
+      { label: 'Stage', value: 'Proposed Concept', sub: 'Architecture design only' },
+      { label: 'Target Domain', value: 'Forecourt & Retail Ops', sub: 'Fuel & convenience workflows' },
+      { label: 'Safety Model', value: 'Human Approval Gate', sub: 'No autonomous price mutations' },
+    ],
+    asciiFlow: `[POS + Tank Sensors] ──► [Event Normalizer] ──► [Operational State Store]
+                                                        │
+                                                        ▼
+[Shift Manager UI] ◄── [Approval Gate] ◄── [Triage & Restock Agent]`,
+    pipeline: [
+      {
+        step: 'Telemetry & POS Ingestion',
+        desc: 'Proposed normalized ingestion layer for tank level readings, delivery manifests, and POS exception logs.',
+      },
+      {
+        step: 'Operational Context Retrieval',
+        desc: 'Pairs live store metrics with indexed vendor SLAs, compliance checklists, and troubleshooting SOPs.',
+      },
+      {
+        step: 'Recommendation & Triage Agent',
+        desc: 'Drafts reorder quantities, anomaly alerts, and shift handover summaries without directly mutating pricing or hardware.',
+      },
+      {
+        step: 'Human-in-the-Loop Approval',
+        desc: 'Requires explicit manager sign-off before dispatching vendor purchase orders or operational updates.',
+      },
+    ],
+    decisions: [
+      {
+        title: 'Human-Approved Actions vs. Autonomous Execution',
+        choice: 'Recommendation-only outputs with explicit approval gates',
+        alternative: 'Fully autonomous pricing and dispatch',
+        reason:
+          'Fuel margins, regulatory compliance, and vendor orders carry real financial risk; AI should prepare structured decisions for operator approval.',
+      },
+      {
+        title: 'Deterministic Rules Before LLM Reasoning',
+        choice: 'Threshold alerts handled deterministically',
+        alternative: 'Routing every sensor tick through an LLM',
+        reason:
+          'Low-tank thresholds and sensor timeouts belong in deterministic rules; LLMs add value when synthesizing multi-source context and SOP guidance.',
+      },
+    ],
+    bottlenecks: [
+      {
+        title: 'Fragmented Legacy Hardware & POS Protocols',
+        solution:
+          'Proposed edge adapter boundary isolating vendor-specific formats behind a unified event schema before any AI layer touches the data.',
+      },
+    ],
+  },
 };
 
 export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModalProps) {
-  const [activeTab, setActiveTab] = useState<'overview' | 'architecture' | 'tradeoffs' | 'solutions'>('overview');
-  
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const pointerDownOutsideRef = useRef(false);
+  const [tabState, setTabState] = useState<{
+    projectId: string | null;
+    tab: 'overview' | 'architecture' | 'tradeoffs' | 'solutions';
+  }>({ projectId: null, tab: 'overview' });
+
+  const activeTab = tabState.projectId === projectId ? tabState.tab : 'overview';
+  const setActiveTab = (tab: 'overview' | 'architecture' | 'tradeoffs' | 'solutions') => {
+    setTabState({ projectId, tab });
+  };
+
+  const data = projectId ? caseStudies[projectId] : undefined;
+
   useEffect(() => {
-    if (projectId) {
-      document.body.style.overflow = 'hidden';
-      setActiveTab('overview');
-    } else {
-      document.body.style.overflow = 'unset';
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (data) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
     }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [projectId]);
+  }, [data]);
 
-  // Handle Escape Key closing
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
-  if (!projectId || !caseStudies[projectId]) return null;
-
-  const data = caseStudies[projectId];
+  const isOutsideDialog = (e: React.PointerEvent<HTMLDialogElement>, dialog: HTMLDialogElement) => {
+    const rect = dialog.getBoundingClientRect();
+    return (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    );
+  };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 overflow-y-auto">
-        {/* Backdrop overlay */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 bg-black/80 backdrop-blur-md cursor-zoom-out"
-        />
-
-        {/* Modal content container */}
-        <motion.div
-          initial={{ opacity: 0, y: 50, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 30, scale: 0.95 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className="relative w-full max-w-5xl bg-gradient-to-br from-slate-900 via-gray-950 to-black border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] md:max-h-[85vh]"
-        >
-          {/* Header */}
-          <div className="flex items-start justify-between p-6 border-b border-white/5 bg-white/5 backdrop-blur-md">
-            <div>
-              <span className="text-xs font-mono text-primary uppercase tracking-widest">{data.role}</span>
-              <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="case-study-dialog-title"
+      closedby="any"
+      onClose={() => {
+        if (projectId) onClose();
+      }}
+      onPointerDown={(e) => {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        pointerDownOutsideRef.current = isOutsideDialog(e, dialog);
+      }}
+      onPointerUp={(e) => {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        if (pointerDownOutsideRef.current && isOutsideDialog(e, dialog)) {
+          dialog.close();
+        }
+        pointerDownOutsideRef.current = false;
+      }}
+      className="text-ivory"
+    >
+      {data && (
+        <div className="bg-espresso border border-ivory/20 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[86dvh]">
+          {/* Modal Header */}
+          <div className="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-ivory/12 bg-walnut">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-mustard">
+                  {data.role}
+                </span>
+                <span
+                  className={`px-2 py-0.5 text-[10px] font-mono rounded-full border ${
+                    data.classification === 'Prototype'
+                      ? 'bg-sage/20 text-sage border-sage/40'
+                      : 'bg-mustard/15 text-mustard border-mustard/40'
+                  }`}
+                >
+                  {data.classification}
+                </span>
+              </div>
+              <h2
+                id="case-study-dialog-title"
+                className="font-serif text-2xl sm:text-3xl font-semibold text-ivory tracking-tight"
+              >
                 {data.title}
               </h2>
-              <p className="text-sm text-foreground/50 mt-0.5">{data.subtitle}</p>
+              <p className="text-sm text-taupe">{data.subtitle}</p>
             </div>
-            
-            <button 
-              onClick={onClose}
-              className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-foreground/70 hover:text-white transition-all cursor-pointer"
+
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              aria-label="Close case study dialog"
+              className="p-2 rounded-lg bg-espresso border border-ivory/15 text-ivory/80 hover:text-mustard hover:border-mustard transition-colors cursor-pointer shrink-0"
             >
-              <X size={18} />
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
 
-          {/* Navigation Tabs */}
-          <div className="flex border-b border-white/5 bg-black/20 overflow-x-auto scrollbar-thin">
+          {/* Tabs */}
+          <div
+            role="tablist"
+            aria-label="Case study sections"
+            className="flex border-b border-ivory/12 bg-walnut/50 overflow-x-auto"
+          >
             {(['overview', 'architecture', 'tradeoffs', 'solutions'] as const).map((tab) => (
               <button
                 key={tab}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-6 py-3 text-xs md:text-sm font-mono tracking-wider border-b-2 capitalize whitespace-nowrap transition-all duration-300 relative cursor-pointer ${
-                  activeTab === tab 
-                    ? 'text-primary border-primary bg-primary/5' 
-                    : 'text-foreground/50 border-transparent hover:text-foreground/80 hover:bg-white/5'
+                className={`px-5 py-3 text-xs sm:text-sm font-mono border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
+                  activeTab === tab
+                    ? 'text-mustard border-terracotta bg-espresso/60'
+                    : 'text-taupe border-transparent hover:text-ivory'
                 }`}
               >
-                {tab === 'tradeoffs' ? 'Engineering Decisions' : tab === 'solutions' ? 'Bottlenecks & Solutions' : tab}
+                {tab === 'tradeoffs'
+                  ? 'Engineering Decisions'
+                  : tab === 'solutions'
+                  ? 'Bottlenecks & Solutions'
+                  : tab.charAt(0).toUpperCase() + tab.slice(1)}
               </button>
             ))}
           </div>
 
-          {/* Tab Content Panel (Scrollable) */}
-          <div className="flex-1 p-6 overflow-y-auto space-y-6 scrollbar-thin bg-mesh">
-            
+          {/* Scrollable Content */}
+          <div className="flex-1 p-5 sm:p-6 overflow-y-auto space-y-6">
             {activeTab === 'overview' && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="space-y-8"
-              >
-                {/* Summary */}
-                <div className="space-y-3">
-                  <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                    <Shield size={18} className="text-primary" /> Executive Summary
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <h3 className="font-serif text-xl font-semibold text-ivory flex items-center gap-2">
+                    <Shield size={18} className="text-terracotta" aria-hidden="true" />
+                    <span>Executive Summary</span>
                   </h3>
-                  <p className="text-foreground/80 text-sm md:text-base leading-relaxed">
+                  <p className="text-sm sm:text-base text-ivory/85 leading-relaxed">
                     {data.summary}
                   </p>
                 </div>
 
-                {/* Performance Metrics */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                    <TrendingUp size={18} className="text-accent" /> Verified Telemetry & KPI Metrics
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {data.metrics.map((metric, idx) => (
-                      <div key={idx} className="bg-white/5 border border-white/10 rounded-xl p-4 flex flex-col justify-between">
-                        <span className="text-xs font-mono text-foreground/50">{metric.label}</span>
-                        <span className="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent my-2">
-                          {metric.value}
-                        </span>
-                        <span className="text-xs text-foreground/70">{metric.sub}</span>
-                      </div>
-                    ))}
-                  </div>
+                {/* System Profile */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {data.systemProfile.map((item) => (
+                    <div
+                      key={item.label}
+                      className="bg-walnut rounded-xl p-4 border border-ivory/12 flex flex-col justify-between gap-1"
+                    >
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-taupe">
+                        {item.label}
+                      </span>
+                      <span className="font-serif text-lg font-semibold text-mustard">
+                        {item.value}
+                      </span>
+                      <span className="text-xs text-ivory/75">{item.sub}</span>
+                    </div>
+                  ))}
                 </div>
 
-                {/* Tech Stack Chips & Links */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-white/5">
+                {/* Stack & Verified Links */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-ivory/12">
                   <div>
-                    <h4 className="text-sm font-bold text-foreground/60 mb-3">System Stack</h4>
+                    <h4 className="text-xs font-mono uppercase tracking-wider text-taupe mb-3">
+                      System Stack
+                    </h4>
                     <div className="flex flex-wrap gap-2">
                       {data.techStack.map((tech) => (
-                        <span key={tech} className="px-2.5 py-1 text-xs font-mono rounded bg-white/5 border border-white/10 text-foreground/80">
+                        <span
+                          key={tech}
+                          className="px-2.5 py-1 text-xs font-mono rounded bg-walnut border border-ivory/12 text-ivory/90"
+                        >
                           {tech}
                         </span>
                       ))}
                     </div>
                   </div>
-                  
-                  <div className="flex flex-col justify-end gap-3">
-                    <h4 className="text-sm font-bold text-foreground/60 mb-1">Live Endpoints</h4>
-                    <div className="flex gap-4">
-                      <a 
-                        href={data.demo} 
-                        target="_blank" 
-                        rel="noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-all border border-primary/30 font-semibold"
-                      >
-                        <ExternalLink size={14} /> Live System
-                      </a>
-                      <a 
-                        href={data.github} 
-                        target="_blank" 
-                        rel="noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm bg-white/5 hover:bg-white/10 rounded-lg transition-all border border-white/10 text-foreground/80 hover:text-white"
-                      >
-                        <FaGithub size={14} /> Code Repository
-                      </a>
+
+                  {data.demo && data.github ? (
+                    <div className="flex flex-col justify-end gap-2.5">
+                      <h4 className="text-xs font-mono uppercase tracking-wider text-taupe">
+                        Verified Links
+                      </h4>
+                      <div className="flex gap-3">
+                        <a
+                          href={data.demo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold bg-terracotta text-espresso rounded-md hover:bg-mustard transition-colors"
+                        >
+                          <ExternalLink size={14} aria-hidden="true" />
+                          <span>Live Demo</span>
+                        </a>
+                        <a
+                          href={data.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium bg-walnut border border-ivory/20 text-ivory rounded-md hover:border-mustard transition-colors"
+                        >
+                          <FaGithub size={14} aria-hidden="true" />
+                          <span>Repository</span>
+                        </a>
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="flex flex-col justify-end">
+                      <div className="p-3.5 rounded-lg bg-walnut border border-mustard/30 text-xs font-mono text-mustard">
+                        Status: Proposed Concept — architectural blueprint only; no production deployment claimed.
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {activeTab === 'architecture' && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="space-y-6"
-              >
-                <div className="space-y-2">
-                  <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                    <Network size={18} className="text-primary" /> Request Pipeline Flow
+              <div className="space-y-6">
+                <div className="space-y-1">
+                  <h3 className="font-serif text-xl font-semibold text-ivory flex items-center gap-2">
+                    <Network size={18} className="text-terracotta" aria-hidden="true" />
+                    <span>Request &amp; Data Flow</span>
                   </h3>
-                  <p className="text-xs text-foreground/50">Chronological flow representation of system interactions.</p>
+                  <p className="text-xs font-mono text-taupe">
+                    Component topology and sequential execution steps.
+                  </p>
                 </div>
 
-                {/* ASCII Diagram representation */}
-                <div className="bg-black/50 border border-white/10 rounded-xl p-4 md:p-6 overflow-x-auto scrollbar-thin">
-                  <pre className="text-xs font-mono text-cyan-400/90 leading-relaxed whitespace-pre select-all">
-                    {projectId === 'resume-screener' && `
-[User Upload] ────► [Angular UI] ────► [FastAPI Endpoint]
-                                             │
-                                             ▼
-                                     [PyMuPDF Parser]
-                                             │
-                                             ▼
-                                     [all-MiniLM Model] (Local CPU)
-                                             │
-                                             ▼
-                                     [FAISS Flat Index] (RAM Vector Flat)
-                                             │
-                                             ▼
-[Output Feed] ◄──── [Match Score] ◄─── [Cosine Similarity]
-                    `}
-                    {projectId === 'career-os' && `
-[Kanban Drag] ────► [Angular UI]
-                          │
-                   (Optimistic UI Update: ~10ms)
-                          │
-                          ▼
-                  [RxJS Event State]
-                          │
-                          ▼
-               [Firestore WebSocket] (Direct Pipeline)
-                          │
-                          ▼
-             [NoSQL Document Sync] (Real-time updates)
-                          │
-                          ▼
-              [Firebase Auth Session]
-                    `}
-                    {projectId === 'legal-copilot' && `
-[Legal Doc Ingestion] ────► [Sectional Parser] ────► [Dual Indexing]
-                                                           │
-                                            ┌──────────────┴──────────────┐
-                                            ▼                             ▼
-                                      [BM25 Index]                  [FAISS Index]
-                                     (Sparse Exact)                (Dense Vector)
-                                            │                             │
-                                            └──────────────┬──────────────┘
-                                                           ▼
-                                               [Reciprocal Rank Fusion]
-                                                           │
-                                                           ▼
-                                                [Cross-Encoder Reranker]
-                                                           │
-                                                           ▼
-                                                [Citation Matcher Ground]
-                                                           │
-                                                           ▼
-[Click Highlights] ◄─── [Next.js View] ◄─── [GPT-4o-mini Generator]
-                    `}
+                <div className="bg-walnut border border-ivory/12 rounded-xl p-4 sm:p-5 overflow-x-auto">
+                  <pre className="text-xs font-mono text-sage leading-relaxed whitespace-pre">
+                    {data.asciiFlow}
                   </pre>
                 </div>
 
-                {/* Descriptive Pipeline steps */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-bold text-foreground/70 uppercase tracking-wider">Pipeline Steps</h4>
-                  <div className="space-y-3">
-                    {data.pipeline.map((step, idx) => (
-                      <div key={idx} className="flex gap-4 items-start bg-white/5 border border-white/5 rounded-lg p-4">
-                        <div className="w-6 h-6 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-xs font-mono text-primary flex-shrink-0 mt-0.5">
-                          {idx + 1}
-                        </div>
-                        <div>
-                          <h5 className="text-sm font-bold text-foreground">{step.step}</h5>
-                          <p className="text-xs md:text-sm text-foreground/60 mt-1 leading-relaxed">{step.desc}</p>
-                        </div>
+                <div className="space-y-3">
+                  {data.pipeline.map((step, idx) => (
+                    <div
+                      key={step.step}
+                      className="flex gap-3.5 items-start bg-walnut/70 border border-ivory/10 rounded-lg p-4"
+                    >
+                      <div className="w-6 h-6 rounded-full bg-terracotta text-espresso flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5">
+                        {idx + 1}
                       </div>
-                    ))}
-                  </div>
+                      <div>
+                        <h4 className="font-serif text-base font-semibold text-ivory">
+                          {step.step}
+                        </h4>
+                        <p className="text-xs sm:text-sm text-ivory/80 mt-1 leading-relaxed">
+                          {step.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {activeTab === 'tradeoffs' && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="space-y-6"
-              >
-                <div className="space-y-2">
-                  <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                    <Server size={18} className="text-primary" /> Key Architecture Trade-offs
+              <div className="space-y-5">
+                <div className="space-y-1">
+                  <h3 className="font-serif text-xl font-semibold text-ivory flex items-center gap-2">
+                    <Server size={18} className="text-terracotta" aria-hidden="true" />
+                    <span>Architecture Trade-offs</span>
                   </h3>
-                  <p className="text-xs text-foreground/50">Engineering rationales for database, compute, and model decisions.</p>
+                  <p className="text-xs font-mono text-taupe">
+                    Explicit decisions across latency, simplicity, and operational constraints.
+                  </p>
                 </div>
 
-                <div className="space-y-6">
-                  {data.decisions.map((dec, idx) => (
-                    <div key={idx} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden">
-                      <div className="bg-white/5 px-4 py-3 border-b border-white/15">
-                        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
-                          <CheckCircle2 size={16} className="text-green-400" /> {dec.title}
-                        </h4>
+                {data.decisions.map((dec) => (
+                  <div
+                    key={dec.title}
+                    className="bg-walnut border border-ivory/12 rounded-xl overflow-hidden"
+                  >
+                    <div className="px-4 py-3 border-b border-ivory/10 bg-espresso/50">
+                      <h4 className="text-sm sm:text-base font-semibold text-ivory flex items-center gap-2">
+                        <CheckCircle2 size={16} className="text-sage shrink-0" aria-hidden="true" />
+                        <span>{dec.title}</span>
+                      </h4>
+                    </div>
+                    <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+                      <div className="p-3 rounded-lg bg-sage/12 border border-sage/35">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-sage block mb-1">
+                          Chosen Approach
+                        </span>
+                        <span className="font-medium text-ivory">{dec.choice}</span>
                       </div>
-                      
-                      <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm">
-                        <div className="space-y-1.5 p-3 rounded bg-green-500/10 border border-green-500/20">
-                          <div className="font-mono font-bold text-green-400 uppercase text-[10px] tracking-wider">Adopted Strategy</div>
-                          <div className="font-bold text-foreground">{dec.choice}</div>
-                        </div>
-
-                        <div className="space-y-1.5 p-3 rounded bg-red-500/10 border border-red-500/20">
-                          <div className="font-mono font-bold text-red-400 uppercase text-[10px] tracking-wider">Discarded Alternative</div>
-                          <div className="font-bold text-foreground">{dec.alternative}</div>
-                        </div>
-
-                        <div className="md:col-span-2 pt-2 border-t border-white/5">
-                          <div className="font-mono font-bold text-foreground/45 uppercase text-[10px] tracking-wider mb-1">Engineering Trade-off Rationale</div>
-                          <p className="text-foreground/80 leading-relaxed text-xs md:text-sm">{dec.reason}</p>
-                        </div>
+                      <div className="p-3 rounded-lg bg-cherry/12 border border-cherry/35">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-terracotta block mb-1">
+                          Alternative Not Taken
+                        </span>
+                        <span className="font-medium text-ivory">{dec.alternative}</span>
+                      </div>
+                      <div className="md:col-span-2 pt-2 border-t border-ivory/10">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-taupe block mb-1">
+                          Rationale
+                        </span>
+                        <p className="text-ivory/80 leading-relaxed">{dec.reason}</p>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </motion.div>
+                  </div>
+                ))}
+              </div>
             )}
 
             {activeTab === 'solutions' && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="space-y-6"
-              >
-                <div className="space-y-2">
-                  <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                    <Cpu size={18} className="text-primary" /> System Bottlenecks & Practical Mitigations
+              <div className="space-y-5">
+                <div className="space-y-1">
+                  <h3 className="font-serif text-xl font-semibold text-ivory flex items-center gap-2">
+                    <Cpu size={18} className="text-terracotta" aria-hidden="true" />
+                    <span>Engineering Bottlenecks &amp; Mitigations</span>
                   </h3>
-                  <p className="text-xs text-foreground/50">Solving real-world performance issues encountered during deployment.</p>
+                  <p className="text-xs font-mono text-taupe">
+                    Practical failure modes addressed in architecture and implementation.
+                  </p>
                 </div>
 
-                <div className="space-y-4">
-                  {data.bottlenecks.map((item, idx) => (
-                    <div key={idx} className="bg-white/5 border border-white/10 rounded-xl p-5 space-y-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-red-400 animate-pulse" />
-                        <h4 className="text-sm md:text-base font-bold text-red-300">Bottleneck: {item.title}</h4>
-                      </div>
-                      
-                      <div className="flex gap-3 pl-5 border-l-2 border-primary/50 text-xs md:text-sm">
-                        <div className="space-y-1 text-foreground/80">
-                          <div className="font-mono font-bold text-primary uppercase text-[10px] tracking-wider">Resolution</div>
-                          <p className="leading-relaxed">{item.solution}</p>
-                        </div>
-                      </div>
+                {data.bottlenecks.map((item) => (
+                  <div
+                    key={item.title}
+                    className="bg-walnut border border-ivory/12 rounded-xl p-5 space-y-3"
+                  >
+                    <h4 className="font-serif text-lg font-semibold text-mustard">
+                      Challenge: {item.title}
+                    </h4>
+                    <div className="pl-4 border-l-2 border-sage/60">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-sage block mb-1">
+                        Design Mitigation
+                      </span>
+                      <p className="text-sm text-ivory/85 leading-relaxed">{item.solution}</p>
                     </div>
-                  ))}
-                </div>
-              </motion.div>
+                  </div>
+                ))}
+              </div>
             )}
-
           </div>
 
-          {/* Footer controls */}
-          <div className="p-4 border-t border-white/5 bg-black/40 flex items-center justify-between text-xs text-foreground/40 font-mono">
-            <span>ENVIRONMENT: Production Deployment ready</span>
-            <span className="flex items-center gap-1">
-              Press <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 text-foreground/70">Esc</kbd> to exit
+          {/* Footer */}
+          <div className="px-5 py-3.5 border-t border-ivory/12 bg-walnut flex items-center justify-between text-xs font-mono text-taupe">
+            <span>The FDE Chronicles · Technical Dossier</span>
+            <span>
+              Press <kbd className="px-1.5 py-0.5 rounded bg-espresso border border-ivory/20 text-ivory">Esc</kbd> to close
             </span>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+        </div>
+      )}
+    </dialog>
   );
 }

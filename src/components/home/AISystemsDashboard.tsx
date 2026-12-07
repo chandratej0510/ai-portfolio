@@ -2,199 +2,224 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Activity, Database, Workflow, Bot, Cpu, Network } from 'lucide-react';
+import { Database, Bot, Cpu, Network, Terminal } from 'lucide-react';
 
 const systems = [
   {
     id: 'rag',
-    title: 'RAG Pipeline',
-    icon: <Database className="text-primary" />,
-    description: 'Real-time document ingestion, embedding generation, and semantic retrieval for LLMs.',
-    metrics: [
-      { label: 'Avg Latency', value: '45ms' },
-      { label: 'Vector Dim', value: '1536' },
-      { label: 'Recall@10', value: '94.2%' },
+    title: 'Hybrid RAG Pipeline',
+    icon: Database,
+    status: 'Prototype Architecture',
+    description:
+      'Combines dense semantic retrieval (FAISS) with lexical BM25 matching via Reciprocal Rank Fusion and cross-encoder reranking for grounded document answers.',
+    specs: [
+      { label: 'Retrieval', value: 'FAISS + BM25 (RRF)' },
+      { label: 'Reranking', value: 'Cross-Encoder / LLM' },
+      { label: 'Grounding', value: 'Paragraph Citations' },
     ],
-    status: 'Operational',
+    trace: [
+      { tag: 'INGEST', text: 'Sectional parser isolates clauses and stores chunks in SQLite.' },
+      { tag: 'INDEX', text: 'Builds dense FAISS vectors alongside sparse BM25 lexical index.' },
+      { tag: 'FUSE', text: 'Merges exact keyword hits and semantic matches via RRF.' },
+      { tag: 'GROUND', text: 'Maps output claims back to exact source paragraph coordinates.' },
+    ],
   },
   {
     id: 'agents',
-    title: 'Agent Orchestration',
-    icon: <Bot className="text-accent" />,
-    description: 'Multi-agent coordination using LangGraph, handling complex reasoning and task delegation.',
-    metrics: [
-      { label: 'Active Agents', value: '12' },
-      { label: 'Success Rate', value: '98.5%' },
-      { label: 'Steps/Task', value: '4.2' },
+    title: 'Agentic Orchestration',
+    icon: Bot,
+    status: 'Applied Pattern',
+    description:
+      'State-machine multi-agent coordination using LangGraph and structured tool contracts with explicit validation and fallback paths.',
+    specs: [
+      { label: 'Framework', value: 'LangGraph / LangChain' },
+      { label: 'Control Flow', value: 'Stateful Graph' },
+      { label: 'Resilience', value: 'Bounded Retries' },
     ],
-    status: 'Operational',
+    trace: [
+      { tag: 'PLAN', text: 'Supervisor node routes incoming task to specialized tool nodes.' },
+      { tag: 'TOOL', text: 'Executes schema-validated query against external data source.' },
+      { tag: 'VERIFY', text: 'Checks output constraints before committing downstream state.' },
+      { tag: 'FALLBACK', text: 'Routes ambiguous or failed branches to deterministic recovery.' },
+    ],
   },
   {
     id: 'inference',
-    title: 'Inference APIs',
-    icon: <Cpu className="text-blue-400" />,
-    description: 'Scalable FastAPI microservices deployed on AWS with GPU acceleration for ML models.',
-    metrics: [
-      { label: 'Requests/sec', value: '1.2k' },
-      { label: 'Uptime', value: '99.99%' },
-      { label: 'P99 Latency', value: '120ms' },
+    title: 'Pluggable Inference Layer',
+    icon: Cpu,
+    status: 'Prototype Architecture',
+    description:
+      'FastAPI microservices supporting dual local PyTorch execution and cloud OpenAI APIs with automatic runtime fallback under memory limits.',
+    specs: [
+      { label: 'API Layer', value: 'FastAPI + Pydantic' },
+      { label: 'Local Mode', value: 'Sentence-Transformers' },
+      { label: 'Cloud Mode', value: 'OpenAI API Fallback' },
     ],
-    status: 'Operational',
+    trace: [
+      { tag: 'BOOT', text: 'Inspects available local runtime dependencies and memory budget.' },
+      { tag: 'SELECT', text: 'Chooses local PyTorch embeddings or serverless API provider.' },
+      { tag: 'SERVE', text: 'Exposes typed REST endpoints for Angular and Next.js clients.' },
+      { tag: 'GUARD', text: 'Catches quota/timeout errors and switches strategy cleanly.' },
+    ],
   },
   {
     id: 'vector',
-    title: 'Vector Search',
-    icon: <Network className="text-purple-400" />,
-    description: 'Distributed vector databases (Pinecone/FAISS) with HNSW indexing for billion-scale search.',
-    metrics: [
-      { label: 'Index Size', value: '4.2GB' },
-      { label: 'Queries/sec', value: '850' },
-      { label: 'Similarity', value: 'Cosine' },
+    title: 'Semantic Candidate Matching',
+    icon: Network,
+    status: 'Prototype Architecture',
+    description:
+      'Transforms unstructured PDF resumes and job descriptions into dense embeddings for cosine-similarity ranking without brittle keyword filters.',
+    specs: [
+      { label: 'Model', value: 'all-MiniLM-L6-v2' },
+      { label: 'Similarity', value: 'Cosine Distance' },
+      { label: 'Parser', value: 'pypdf Extraction' },
     ],
-    status: 'Scaling',
-  }
+    trace: [
+      { tag: 'PARSE', text: 'Extracts normalized text streams from uploaded PDF documents.' },
+      { tag: 'ENCODE', text: 'Generates dense semantic vectors for JD and candidate profiles.' },
+      { tag: 'SCORE', text: 'Computes pairwise cosine similarity via scikit-learn.' },
+      { tag: 'RANK', text: 'Returns ordered match breakdown to the Angular dashboard.' },
+    ],
+  },
 ];
 
 export default function AISystemsDashboard() {
   const [activeSystem, setActiveSystem] = useState(systems[0].id);
+  const current = systems.find((s) => s.id === activeSystem) ?? systems[0];
+  const CurrentIcon = current.icon;
 
   return (
-    <section id="ai-systems" className="py-24 relative overflow-hidden">
-      <div className="container mx-auto px-6 max-w-7xl relative z-10">
-        
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 flex items-center gap-3">
-              <Activity className="text-accent animate-pulse" />
-              AI Infrastructure Control Center
+    <section id="ai-systems" className="bg-walnut py-20 sm:py-24 border-b border-ivory/12">
+      <div className="container mx-auto px-5 sm:px-6 max-w-7xl">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-ivory/12">
+          <div className="max-w-2xl space-y-3">
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-mustard block">
+              Architecture Inspector
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-ivory tracking-tight">
+              AI Systems Control Center
             </h2>
-            <p className="text-foreground/70 text-lg">
-              Live telemetry and architectural overview of deployed AI systems, from semantic retrieval to agentic workflows.
+            <p className="text-ivory/75 text-base sm:text-lg leading-relaxed">
+              Interactive architectural breakdown of the retrieval, agentic, and inference patterns used across my builds.
             </p>
           </div>
-          
-          <div className="glass-card px-4 py-2 rounded-lg flex items-center gap-3 border border-primary/20">
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-sm font-mono text-primary-foreground">All Systems Nominal</span>
+
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-espresso border border-ivory/15 w-fit">
+            <span className="w-2 h-2 rounded-full bg-sage" aria-hidden="true" />
+            <span className="text-xs font-mono text-ivory/85">
+              Illustrative Architecture Walkthrough
+            </span>
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          
-          {/* Left Navigation Panel */}
-          <div className="lg:col-span-1 space-y-4">
-            {systems.map((sys) => (
-              <button
-                key={sys.id}
-                onClick={() => setActiveSystem(sys.id)}
-                className={`w-full text-left p-4 rounded-xl border transition-all duration-300 flex items-start gap-4 group relative overflow-hidden ${
-                  activeSystem === sys.id 
-                    ? 'bg-white/10 border-primary/50 shadow-[0_0_20px_rgba(37,99,235,0.1)]' 
-                    : 'glass-card border-white/5 hover:border-white/20'
-                }`}
-              >
-                {activeSystem === sys.id && (
-                  <motion.div 
-                    layoutId="activeSystemBg"
-                    className="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent"
-                    initial={false}
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-                <div className={`p-2 rounded-lg transition-colors relative z-10 ${
-                  activeSystem === sys.id ? 'bg-primary/20' : 'bg-white/5 group-hover:bg-white/10'
-                }`}>
-                  {sys.icon}
-                </div>
-                <div className="relative z-10">
-                  <h3 className="font-semibold text-foreground">{sys.title}</h3>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className={`w-1.5 h-1.5 rounded-full ${sys.status === 'Operational' ? 'bg-green-400' : 'bg-yellow-400'}`} />
-                    <span className="text-xs font-mono text-foreground/50">{sys.status}</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+          {/* Left Selector */}
+          <div className="min-w-0 lg:col-span-4 space-y-3" role="tablist" aria-label="AI System Modules">
+            {systems.map((sys) => {
+              const Icon = sys.icon;
+              const isSelected = sys.id === activeSystem;
+              return (
+                <button
+                  key={sys.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveSystem(sys.id)}
+                  className={`w-full text-left p-4 rounded-xl border transition-colors flex items-start gap-3.5 cursor-pointer ${
+                    isSelected
+                      ? 'bg-espresso border-terracotta shadow-md'
+                      : 'bg-espresso/50 border-ivory/10 hover:border-ivory/25 hover:bg-espresso/80'
+                  }`}
+                >
+                  <div
+                    className={`p-2.5 rounded-lg border shrink-0 ${
+                      isSelected
+                        ? 'bg-terracotta/15 border-terracotta/50 text-terracotta'
+                        : 'bg-walnut border-ivory/12 text-taupe'
+                    }`}
+                  >
+                    <Icon size={18} aria-hidden="true" />
                   </div>
-                </div>
-              </button>
-            ))}
+                  <div className="min-w-0">
+                    <h3 className="font-serif text-lg font-medium text-ivory leading-snug">
+                      {sys.title}
+                    </h3>
+                    <span className="text-xs font-mono text-taupe block mt-1">
+                      {sys.status}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Right Detailed Dashboard */}
-          <div className="lg:col-span-2 glass-card rounded-2xl border border-white/10 p-6 md:p-8 relative overflow-hidden">
-            {/* Grid overlay */}
-            <div className="absolute inset-0 opacity-[0.03] pointer-events-none" 
-                 style={{ backgroundImage: 'linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px)', backgroundSize: '30px 30px' }} 
-            />
-            
+          {/* Right Architectural Panel */}
+          <div className="min-w-0 lg:col-span-8 bg-espresso rounded-2xl border border-ivory/15 p-5 sm:p-8 flex flex-col justify-between overflow-hidden">
             <AnimatePresence mode="wait">
-              {systems.map((sys) => sys.id === activeSystem && (
-                <motion.div
-                  key={sys.id}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.3 }}
-                  className="h-full flex flex-col relative z-10"
-                >
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                      {sys.icon}
+              <motion.div
+                key={current.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25 }}
+                className="space-y-6"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-xl bg-walnut border border-ivory/15 text-terracotta shrink-0">
+                    <CurrentIcon size={22} aria-hidden="true" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-sage">
+                      {current.status}
+                    </span>
+                    <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-ivory">
+                      {current.title}
+                    </h3>
+                    <p className="text-sm sm:text-base text-ivory/80 leading-relaxed">
+                      {current.description}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Verified Architectural Specs */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  {current.specs.map((spec) => (
+                    <div
+                      key={spec.label}
+                      className="bg-walnut/85 rounded-xl p-4 border border-ivory/12"
+                    >
+                      <div className="text-[11px] font-mono uppercase tracking-wider text-taupe mb-1">
+                        {spec.label}
+                      </div>
+                      <div className="text-sm sm:text-base font-semibold text-mustard">
+                        {spec.value}
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-2xl font-bold">{sys.title}</h3>
-                      <p className="text-foreground/70">{sys.description}</p>
-                    </div>
+                  ))}
+                </div>
+
+                {/* Illustrative Execution Trace */}
+                <div className="bg-walnut/60 rounded-xl border border-ivory/12 p-4 sm:p-5 font-mono text-xs sm:text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-ivory/10 text-taupe">
+                    <span className="flex items-center gap-2 min-w-0 break-all">
+                      <Terminal size={14} className="text-terracotta shrink-0" aria-hidden="true" />
+                      <span>illustrative_pipeline_trace.log</span>
+                    </span>
+                    <span className="text-[11px] text-sage">Simulated Execution Flow</span>
                   </div>
 
-                  {/* Telemetry Metrics */}
-                  <div className="grid grid-cols-3 gap-4 mb-8">
-                    {sys.metrics.map((metric, idx) => (
-                      <div key={idx} className="bg-black/20 rounded-lg p-4 border border-white/5">
-                        <div className="text-xs font-mono text-foreground/50 mb-1">{metric.label}</div>
-                        <div className="text-xl font-bold text-accent">{metric.value}</div>
+                  <div className="space-y-2.5">
+                    {current.trace.map((line) => (
+                      <div key={line.tag} className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3">
+                        <span className="text-mustard shrink-0 sm:w-20">[{line.tag}]</span>
+                        <span className="text-ivory/85 leading-relaxed min-w-0 break-words">{line.text}</span>
                       </div>
                     ))}
                   </div>
-
-                  {/* Simulated Visual Workflow */}
-                  <div className="flex-1 bg-black/40 rounded-xl border border-white/10 p-4 font-mono text-sm relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-accent opacity-50" />
-                    <div className="flex items-center justify-between mb-4 border-b border-white/10 pb-2">
-                      <span className="text-foreground/50">live_terminal_feed</span>
-                      <Workflow size={16} className="text-primary/50" />
-                    </div>
-                    
-                    <div className="space-y-2 text-primary-foreground/80">
-                      <div className="flex gap-2">
-                        <span className="text-green-400">➜</span>
-                        <span>Initializing {sys.title.toLowerCase()} service...</span>
-                      </div>
-                      <motion.div 
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-                        className="flex gap-2"
-                      >
-                        <span className="text-blue-400">[INFO]</span>
-                        <span>Connecting to clustered environment...</span>
-                      </motion.div>
-                      <motion.div 
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.0 }}
-                        className="flex gap-2"
-                      >
-                        <span className="text-accent">[WORKFLOW]</span>
-                        <span>Optimizing tensor operations... <span className="text-green-400">Done.</span></span>
-                      </motion.div>
-                      <motion.div 
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}
-                        className="flex gap-2"
-                      >
-                        <span className="text-purple-400 animate-pulse">_</span>
-                        <span>Monitoring live streams...</span>
-                      </motion.div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
+                </div>
+              </motion.div>
             </AnimatePresence>
           </div>
-
         </div>
       </div>
     </section>

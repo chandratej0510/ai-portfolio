@@ -1,108 +1,200 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Database, Server, Cpu, FileText, LayoutTemplate, Layers } from 'lucide-react';
+import { useState } from 'react';
+import {
+  FileText,
+  Cpu,
+  Database,
+  LayoutTemplate,
+  ArrowRight,
+  ShieldCheck,
+  Gauge,
+} from 'lucide-react';
+
+const pipelines = [
+  {
+    id: 'legal-copilot',
+    label: 'Legal Contract Copilot (Prototype)',
+    nodes: [
+      {
+        title: 'Document Parser',
+        sub: 'Sectional Clause Extraction',
+        icon: FileText,
+        accent: 'border-ivory/25 text-ivory',
+      },
+      {
+        title: 'Dual Index',
+        sub: 'FAISS Dense + BM25 Lexical',
+        icon: Database,
+        accent: 'border-terracotta/50 text-terracotta',
+      },
+      {
+        title: 'RRF & Reranker',
+        sub: 'Cross-Encoder / Cloud Fallback',
+        icon: Cpu,
+        accent: 'border-mustard/50 text-mustard',
+      },
+      {
+        title: 'Auditable Reader',
+        sub: 'Next.js Citation Highlights',
+        icon: LayoutTemplate,
+        accent: 'border-sage/50 text-sage',
+      },
+    ],
+  },
+  {
+    id: 'resume-screener',
+    label: 'AI Resume Screener (Prototype)',
+    nodes: [
+      {
+        title: 'PDF Upload',
+        sub: 'Angular 18 Drag & Drop',
+        icon: LayoutTemplate,
+        accent: 'border-ivory/25 text-ivory',
+      },
+      {
+        title: 'pypdf Service',
+        sub: 'Text Extraction & Cleanup',
+        icon: FileText,
+        accent: 'border-terracotta/50 text-terracotta',
+      },
+      {
+        title: 'Embedding Engine',
+        sub: 'FastAPI + all-MiniLM-L6-v2',
+        icon: Cpu,
+        accent: 'border-mustard/50 text-mustard',
+      },
+      {
+        title: 'Cosine Ranking',
+        sub: 'scikit-learn Ranked Output',
+        icon: Database,
+        accent: 'border-sage/50 text-sage',
+      },
+    ],
+  },
+  {
+    id: 'gas-station-os',
+    label: 'AI Gas Station OS (Proposed Concept)',
+    nodes: [
+      {
+        title: 'Forecourt Telemetry',
+        sub: 'POS, Tank & Pump Signals',
+        icon: Gauge,
+        accent: 'border-ivory/25 text-ivory',
+      },
+      {
+        title: 'Operations Graph',
+        sub: 'Inventory & Pricing Rules',
+        icon: Database,
+        accent: 'border-terracotta/50 text-terracotta',
+      },
+      {
+        title: 'Agentic Copilot',
+        sub: 'Anomaly Triage & Restock',
+        icon: Cpu,
+        accent: 'border-mustard/50 text-mustard',
+      },
+      {
+        title: 'Human Approval UI',
+        sub: 'Shift & Margin Guardrails',
+        icon: ShieldCheck,
+        accent: 'border-sage/50 text-sage',
+      },
+    ],
+  },
+];
 
 export default function ArchitectureGallery() {
+  const [selectedId, setSelectedId] = useState(pipelines[0].id);
+  const current = pipelines.find((p) => p.id === selectedId) ?? pipelines[0];
+
   return (
-    <section id="architecture" className="py-24 relative overflow-hidden">
-      <div className="container mx-auto px-6 max-w-7xl">
-        
-        <div className="mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 flex items-center gap-3">
-            <Layers className="text-primary" />
-            System Architecture
-          </h2>
-          <p className="text-foreground/70 text-lg max-w-2xl">
-            High-level data flow and infrastructure blueprints for production pipelines.
-          </p>
-        </div>
-
-        {/* Pipeline Diagram: Resume Screener */}
-        <div className="glass-card rounded-2xl border border-white/10 p-8 lg:p-12 relative overflow-hidden mb-12">
-          <div className="absolute top-0 right-0 p-4">
-            <div className="text-xs font-mono px-3 py-1 bg-primary/20 text-primary border border-primary/30 rounded-full">
-              AI Resume Screener Pipeline
-            </div>
+    <section
+      id="architecture"
+      className="bg-espresso py-20 sm:py-24 border-b border-ivory/12"
+    >
+      <div className="container mx-auto px-5 sm:px-6 max-w-7xl">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 pb-6 border-b border-ivory/12">
+          <div className="space-y-3 max-w-2xl">
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-terracotta block">
+              System Blueprints
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-ivory tracking-tight">
+              Architecture Gallery
+            </h2>
+            <p className="text-ivory/75 text-base sm:text-lg leading-relaxed">
+              End-to-end data flow across prototypes and proposed architectural concepts.
+            </p>
           </div>
-          
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8 mt-8">
-            
-            {/* Input Node */}
-            <div className="flex flex-col items-center gap-3 relative z-10">
-              <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/20 flex items-center justify-center shadow-lg relative group">
-                <div className="absolute inset-0 bg-primary/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                <FileText className="w-8 h-8 text-foreground/80 relative z-10" />
-              </div>
-              <span className="text-sm font-mono text-foreground/70">PDF Parsing</span>
-            </div>
 
-            {/* Data Flow Indicator */}
-            <div className="flex-1 w-full h-12 relative hidden lg:block">
-              <div className="absolute top-1/2 left-0 right-0 h-px bg-white/10 -translate-y-1/2" />
-              <motion.div 
-                className="absolute top-1/2 left-0 w-2 h-2 rounded-full bg-primary -translate-y-1/2 shadow-[0_0_10px_#2563eb]"
-                animate={{ left: ['0%', '100%'] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-              />
-            </div>
-
-            {/* Processing Node */}
-            <div className="flex flex-col items-center gap-3 relative z-10">
-              <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 border border-primary/30 flex items-center justify-center shadow-[0_0_30px_rgba(37,99,235,0.15)] relative group">
-                <div className="absolute inset-0 bg-primary/30 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                <Cpu className="w-10 h-10 text-white relative z-10" />
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-sm font-bold text-foreground">FastAPI + NLP</span>
-                <span className="text-xs font-mono text-foreground/50">Sentence Transformers</span>
-              </div>
-            </div>
-
-            {/* Data Flow Indicator */}
-            <div className="flex-1 w-full h-12 relative hidden lg:block">
-              <div className="absolute top-1/2 left-0 right-0 h-px bg-white/10 -translate-y-1/2" />
-              <motion.div 
-                className="absolute top-1/2 left-0 w-2 h-2 rounded-full bg-accent -translate-y-1/2 shadow-[0_0_10px_#06b6d4]"
-                animate={{ left: ['0%', '100%'] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear", delay: 1 }}
-              />
-            </div>
-
-            {/* Storage Node */}
-            <div className="flex flex-col items-center gap-3 relative z-10">
-              <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/20 flex items-center justify-center shadow-lg relative group">
-                <div className="absolute inset-0 bg-purple-500/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                <Database className="w-8 h-8 text-purple-400 relative z-10" />
-              </div>
-              <span className="text-sm font-mono text-foreground/70">Vector Embeddings</span>
-            </div>
-
-            {/* Data Flow Indicator */}
-            <div className="flex-1 w-full h-12 relative hidden lg:block">
-              <div className="absolute top-1/2 left-0 right-0 h-px bg-white/10 -translate-y-1/2" />
-              <motion.div 
-                className="absolute top-1/2 left-0 w-2 h-2 rounded-full bg-purple-400 -translate-y-1/2 shadow-[0_0_10px_#c084fc]"
-                animate={{ left: ['0%', '100%'] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear", delay: 0.5 }}
-              />
-            </div>
-
-            {/* Frontend Node */}
-            <div className="flex flex-col items-center gap-3 relative z-10">
-              <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/20 flex items-center justify-center shadow-lg relative group">
-                <div className="absolute inset-0 bg-red-500/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                <LayoutTemplate className="w-8 h-8 text-red-400 relative z-10" />
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-sm font-mono text-foreground/70">Angular UI</span>
-                <span className="text-xs text-foreground/40">Dashboard</span>
-              </div>
-            </div>
-
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Architecture blueprints">
+            {pipelines.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                aria-selected={p.id === selectedId}
+                onClick={() => setSelectedId(p.id)}
+                className={`px-3.5 py-2 rounded-md text-xs font-mono transition-colors border cursor-pointer ${
+                  p.id === selectedId
+                    ? 'bg-terracotta text-espresso border-terracotta font-semibold'
+                    : 'bg-walnut text-ivory/80 border-ivory/15 hover:border-ivory/35'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
         </div>
 
+        <div className="editorial-card-dark rounded-2xl p-6 sm:p-10">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+            <h3 className="font-serif text-xl sm:text-2xl font-medium text-ivory">
+              {current.label}
+            </h3>
+            <span className="text-xs font-mono text-taupe">
+              4-Stage Request &amp; Data Flow
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
+            {current.nodes.map((node, idx) => {
+              const Icon = node.icon;
+              return (
+                <div key={node.title} className="relative flex flex-col">
+                  <div className="bg-espresso rounded-xl border border-ivory/15 p-5 flex-1 flex flex-col items-start gap-4">
+                    <div className="flex items-center justify-between w-full">
+                      <div
+                        className={`w-11 h-11 rounded-lg bg-walnut border flex items-center justify-center ${node.accent}`}
+                      >
+                        <Icon size={20} aria-hidden="true" />
+                      </div>
+                      <span className="text-xs font-mono text-taupe">0{idx + 1}</span>
+                    </div>
+
+                    <div>
+                      <h4 className="font-serif text-lg font-semibold text-ivory">
+                        {node.title}
+                      </h4>
+                      <p className="text-xs font-mono text-taupe mt-1 leading-relaxed">
+                        {node.sub}
+                      </p>
+                    </div>
+                  </div>
+
+                  {idx < current.nodes.length - 1 && (
+                    <div
+                      aria-hidden="true"
+                      className="hidden md:flex items-center justify-center absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-walnut border border-ivory/20 text-mustard"
+                    >
+                      <ArrowRight size={13} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );
