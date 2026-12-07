@@ -7,7 +7,7 @@ import { ArrowRight, FileText } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 
 const RESUME_URL =
-  'https://drive.google.com/file/d/1mwfczpU8SnQQAA8i27aNXnA0XxRSMhnk/view?usp=drive_link';
+  'https://drive.google.com/file/d/1TAipxeXEudpAKmH-BqfdZ1PrE7VlVywh/view?usp=drive_link';
 
 export default function Hero() {
   return (
