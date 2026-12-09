@@ -27,25 +27,37 @@ const caveat = Caveat({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://chandratej.com"),
-  title: "The FDE Chronicles — Chandra Teja Akkala | Applied AI Engineer",
+  title:
+    "The FDE Chronicles — Chandra Teja Akkala | Applied AI & Forward Deployed Engineering",
   description:
-    "Less hype. More deployment. Portfolio of Chandra Teja Akkala — Applied AI Engineer with a Forward Deployed Engineering focus, building RAG systems, multi-agent workflows, and full-stack AI applications.",
+    "Applied AI Engineer (3.5+ years) specializing in Generative AI, Agentic AI Systems, Hybrid RAG Architecture, and Forward Deployed Engineering. Less hype. More deployment.",
+  keywords: [
+    "Applied AI Engineer",
+    "Generative AI Engineering",
+    "Agentic AI Systems",
+    "RAG Architecture",
+    "Forward Deployed Engineering",
+    "Chandra Teja Akkala",
+    "The FDE Chronicles",
+  ],
   alternates: {
     canonical: "https://chandratej.com",
   },
   openGraph: {
-    title: "The FDE Chronicles — Chandra Teja Akkala",
+    title:
+      "The FDE Chronicles — Chandra Teja Akkala | Applied AI & Agentic Systems",
     description:
-      "Everyone wants AI. Someone has to deploy it. Applied AI Engineer | Forward Deployed Engineering Focus.",
+      "Building grounded AI systems, reliable agentic workflows, and enterprise integrations that bridge AI capabilities and real-world business problems.",
     url: "https://chandratej.com",
     siteName: "The FDE Chronicles",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "The FDE Chronicles — Chandra Teja Akkala",
+    title:
+      "The FDE Chronicles — Chandra Teja Akkala | Applied AI Engineer",
     description:
-      "Less hype. More deployment. Applied AI Engineer | Forward Deployed Engineering Focus.",
+      "Applied AI Engineer | Agentic Systems & Forward Deployed Engineering. Less hype. More deployment.",
   },
 };
 

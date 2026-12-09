@@ -6,46 +6,46 @@ import { Compass, FlaskConical, GitBranch, Award } from 'lucide-react';
 const ledgerItems = [
   {
     id: 'legal-copilot',
-    title: 'Legal Contract Copilot',
-    classification: 'Prototype',
+    title: 'Legal Contract Copilot — Auditable Document Intelligence',
+    classification: 'Functional Prototype',
     summary:
-      'Auditable hybrid RAG prototype (FAISS + BM25 via RRF) with click-to-scroll citations, dual local/cloud inference fallback, and simulated cloud connectors.',
-    icon: FlaskConical,
-    badgeClass: 'bg-sage/20 text-sage border-sage/40',
-  },
-  {
-    id: 'resume-screener',
-    title: 'AI Resume Screener',
-    classification: 'Prototype',
-    summary:
-      'Semantic resume-to-job matching prototype pairing Angular 18 uploads with FastAPI, pypdf parsing, and Sentence-Transformers cosine similarity.',
-    icon: FlaskConical,
-    badgeClass: 'bg-sage/20 text-sage border-sage/40',
-  },
-  {
-    id: 'career-os',
-    title: 'AI Career Intelligence Platform',
-    classification: 'Prototype',
-    summary:
-      'Angular 19 application tracking workspace paired with a FastAPI NLP engine for skill gap extraction and role archetype classification.',
+      'Hybrid RAG prototype (FAISS + BM25Okapi via RRF k=60) with paragraph-level citation navigation, structured clause comparison, and a reproducible synthetic evaluation harness.',
     icon: FlaskConical,
     badgeClass: 'bg-sage/20 text-sage border-sage/40',
   },
   {
     id: 'gas-station-os',
     title: 'AI Gas Station Operating System',
-    classification: 'Proposed Concept',
+    classification: 'System Design Blueprint',
     summary:
-      'Proposed architectural concept for forecourt inventory telemetry, POS exception triage, and human-approved restocking workflows.',
+      'Architectural blueprint unifying forecourt inventory telemetry, POS exception triage, and human-in-the-loop approval gates for retail fuel operations.',
     icon: Compass,
     badgeClass: 'bg-mustard/15 text-mustard border-mustard/40',
+  },
+  {
+    id: 'career-os',
+    title: 'AI Career Intelligence Platform',
+    classification: 'Functional Prototype',
+    summary:
+      'Angular 19 Kanban tracking dashboard paired with a FastAPI NLP engine for skill-gap extraction and role archetype matching.',
+    icon: FlaskConical,
+    badgeClass: 'bg-sage/20 text-sage border-sage/40',
+  },
+  {
+    id: 'resume-screener',
+    title: 'AI Resume Screener',
+    classification: 'Functional Prototype',
+    summary:
+      'Batch PDF ranking system pairing Angular 18 uploads with FastAPI, pypdf, and sentence-level all-MiniLM-L6-v2 cosine scoring.',
+    icon: FlaskConical,
+    badgeClass: 'bg-sage/20 text-sage border-sage/40',
   },
   {
     id: 'gcp-agentic-architect',
     title: 'Google Cloud Professional Agentic Architect',
     classification: 'Certification Preparation in Progress',
     summary:
-      'Ongoing certification study and architecture practice toward Forward Deployed Engineering readiness.',
+      'Continuous cloud-native agent architecture, Vertex AI deployment, IAM boundary, and evaluation-driven reliability practice.',
     icon: Award,
     badgeClass: 'bg-terracotta/20 text-terracotta border-terracotta/45',
   },
@@ -62,14 +62,14 @@ export default function CurrentlyBuilding() {
           <div className="space-y-3">
             <span className="text-xs font-mono uppercase tracking-[0.2em] text-sage flex items-center gap-2">
               <GitBranch size={14} aria-hidden="true" />
-              <span>Status Ledger</span>
+              <span>Engineering Ledger</span>
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-ivory tracking-tight">
-              Prototypes, Concepts &amp; Current Focus
+              System Maturity &amp; Active Focus
             </h2>
           </div>
-          <p className="text-sm sm:text-base text-taupe max-w-md">
-            An honest index distinguishing working prototypes, proposed architectural concepts, and active study.
+          <p className="font-hand text-xl sm:text-2xl text-mustard md:text-right">
+            &ldquo;The model is intelligent. The integration still needs work.&rdquo;
           </p>
         </div>
 

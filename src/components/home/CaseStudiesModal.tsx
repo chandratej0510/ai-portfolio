@@ -33,7 +33,7 @@ interface Decision {
 interface CaseStudyData {
   title: string;
   subtitle: string;
-  classification: 'Prototype' | 'Proposed Concept';
+  classification: 'Functional Prototype' | 'System Design Blueprint';
   role: string;
   summary: string;
   github?: string;
@@ -47,260 +47,245 @@ interface CaseStudyData {
 }
 
 const caseStudies: Record<string, CaseStudyData> = {
-  'resume-screener': {
-    title: 'AI Resume Screener',
-    subtitle: 'Semantic Candidate Ranking Platform',
-    classification: 'Prototype',
-    role: 'Author · Applied AI Prototype',
+  'legal-copilot': {
+    title: 'Legal Contract Copilot — Auditable Document Intelligence',
+    subtitle: 'Hybrid RAG, Citation Grounding & Clause Comparison',
+    classification: 'Functional Prototype',
+    role: 'Architect & Developer · Applied AI',
     summary:
-      'A semantic resume ranking prototype designed to look beyond exact ATS keyword matching by encoding job descriptions and candidate resumes into shared dense vectors for cosine similarity ranking.',
-    github: 'https://github.com/chandratej0510/ai-resume-screener',
-    demo: 'https://ai-resume-screener-red-six.vercel.app/',
-    techStack: ['Python', 'FastAPI', 'Sentence-Transformers', 'Angular 18', 'scikit-learn', 'pypdf'],
-    systemProfile: [
-      { label: 'Stage', value: 'Prototype', sub: 'Open-source repo & Vercel demo' },
-      { label: 'Embedding Model', value: 'all-MiniLM-L6-v2', sub: 'Local Sentence-Transformers' },
-      { label: 'Scoring Method', value: 'Cosine Similarity', sub: 'scikit-learn vector comparison' },
+      'A document intelligence system designed to support contract analysis through hybrid FAISS + BM25 retrieval (RRF k=60), source-grounded responses, paragraph-level citation navigation in Next.js DocumentReader, and structured 2-document clause comparison.',
+    github: 'https://github.com/chandratej0510/enterprise-rag-assistant',
+    demo: 'https://enterprise-rag-assistant-gules.vercel.app',
+    techStack: [
+      'FastAPI',
+      'Next.js 16',
+      'PyPDFLoader',
+      'FAISS IndexFlatL2',
+      'BM25Okapi',
+      'SQLite',
+      'Cross-Encoder',
+      'OpenAI API',
     ],
-    asciiFlow: `[PDF Uploads + JD] ──► [Angular 18 UI] ──► [FastAPI Match Endpoint]
-                                                    │
-                                                    ▼
-                                            [pypdf Parser]
-                                                    │
-                                                    ▼
-                                      [Sentence-Transformer Model]
-                                                    │
-                                                    ▼
-[Ranked Results UI] ◄── [JSON Match Scores] ◄── [Cosine Similarity]`,
+    systemProfile: [
+      { label: 'Implementation Status', value: 'Functional Prototype', sub: 'Simulated Drive/SharePoint fixtures' },
+      { label: 'Retrieval Strategy', value: 'FAISS + BM25 (RRF k=60)', sub: '500-char chunks, 50-char overlap' },
+      { label: 'Inference Strategy', value: 'Configurable Dual-Mode', sub: 'Local PyTorch / OpenAI fallback' },
+    ],
+    asciiFlow: `[PDF Upload / Mock Import] ──► [PyPDFLoader + Splitter (500/50)]
+                                          │
+                            ┌─────────────┴─────────────┐
+                            ▼                           ▼
+                    [SQLite + BM25]             [FAISS IndexFlatL2]
+                            └─────────────┬─────────────┘
+                                          ▼
+                             [Reciprocal Rank Fusion (k=60)]
+                                          │
+                                          ▼
+[DocumentReader Scroll] ◄── [Next.js 16] ◄── [CrossEncoder / gpt-4o-mini]`,
     pipeline: [
       {
-        step: 'Multipart Upload & Validation',
-        desc: 'Candidates PDFs and the target job description are uploaded from the Angular 18 UI to a typed FastAPI endpoint.',
+        step: 'Ingestion & Chunking (ingestion.py)',
+        desc: 'PyPDFLoader extracts PDF pages; RecursiveCharacterTextSplitter creates 500-character chunks with 50-character overlap and document_id metadata.',
       },
       {
-        step: 'PDF Text Extraction',
-        desc: 'The parser service extracts raw text streams from uploaded PDF files via pypdf.',
+        step: 'Dual Indexing (vector_store.py & database.py)',
+        desc: 'Stores chunks in SQLite (documents + chunks tables), indexes dense embeddings in disk-persisted FAISS IndexFlatL2, and populates BM25Okapi on load.',
       },
       {
-        step: 'Semantic Encoding',
-        desc: 'Both the job description and extracted resume text are encoded locally using Sentence-Transformers (all-MiniLM-L6-v2).',
+        step: 'Hybrid Retrieval & RRF (k=60)',
+        desc: 'Queries top_k*3 dense FAISS hits and top_k*3 positive-score BM25 hits, fusing scores via 1 / (60 + rank + 1).',
       },
       {
-        step: 'Similarity Ranking',
-        desc: 'Pairwise cosine similarity is computed with scikit-learn to return ranked candidate match results to the frontend.',
+        step: 'Reranking & Generation (reranker.py & generation.py)',
+        desc: 'Reranks via local CrossEncoder (ms-marco-MiniLM-L-6-v2) or gpt-4o-mini (falling back to fallback_rerank), then generates [Citation N]-grounded answers at temperature=0.1.',
+      },
+      {
+        step: 'Citation Navigation & Comparison (DocumentReader.tsx)',
+        desc: 'Clicking inline citations scrolls DocumentReader to the cited chunk/page; /api/documents/compare compares up to 15 chunks across 4 legal parameters.',
       },
     ],
     decisions: [
       {
-        title: 'Local Sentence-Transformers vs. External Embedding APIs',
-        choice: 'Local all-MiniLM-L6-v2 inference',
-        alternative: 'Per-request cloud embedding API calls',
+        title: 'Hybrid Search (FAISS + BM25Okapi) vs. Dense-Only Retrieval',
+        choice: 'Hybrid retrieval merged with RRF (k=60)',
+        alternative: 'Vector-only semantic similarity',
         reason:
-          'Running Sentence-Transformers directly inside the FastAPI service avoids external API keys and per-token billing for prototype evaluation while keeping the architecture self-contained.',
+          'Contract questions combine semantic phrasing with exact section numbers, party names, and jurisdictions where BM25 precision complements dense embeddings.',
       },
       {
-        title: 'Direct Cosine Scoring vs. Managed Vector DB',
-        choice: 'In-process scikit-learn cosine similarity',
-        alternative: 'Hosted vector database cluster',
+        title: 'Pluggable Local/Cloud Runtime Initialization',
+        choice: 'Lazy optional imports + FAISS dimension reconciliation',
+        alternative: 'Mandatory heavy PyTorch dependencies',
         reason:
-          'Evaluating a batch of candidate resumes against one job description is a bounded in-memory operation, removing external vector DB provisioning overhead.',
+          'Allows local Sentence-Transformers and CrossEncoder execution when available while falling back to OpenAI APIs under tight cloud RAM limits.',
       },
     ],
     bottlenecks: [
       {
-        title: 'Variable PDF Layout & Formatting',
+        title: 'Enterprise Readiness Gaps in Current Prototype',
         solution:
-          'Isolated PDF parsing into a dedicated service module with text normalization so layout artifacts do not distort downstream embedding similarity.',
+          'Identified and documented required upgrades: per-tenant SQLite/FAISS isolation and RBAC enforcement, live OAuth connectors replacing /api/documents/external-files fixtures, strict JSON schema parsing in cloud reranker, and hard error propagation instead of zero-vector fallbacks on embedding errors.',
+      },
+    ],
+  },
+  'gas-station-os': {
+    title: 'AI Gas Station Operating System',
+    subtitle: 'Forecourt Operations Architecture',
+    classification: 'System Design Blueprint',
+    role: 'System Architect · Proposed Concept',
+    summary:
+      'A system design blueprint—not yet implemented in code—for helping independent fuel station operators unify tank telemetry, POS exception triage, vendor restocking, and human-approved pricing workflows.',
+    techStack: ['System Design Blueprint', 'Event Ingestion', 'SOP RAG', 'Human Approval Gates', 'FastAPI'],
+    systemProfile: [
+      { label: 'Implementation Status', value: 'System Design Blueprint', sub: 'Architecture only; no production claim' },
+      { label: 'Target Domain', value: 'Forecourt & Retail Ops', sub: 'Fuel inventory & shift workflows' },
+      { label: 'Safety Model', value: 'Human Approval Gate', sub: 'No autonomous price mutations' },
+    ],
+    asciiFlow: `[POS + Tank Sensors] ──► [Edge Adapter] ──► [Operational State Store]
+                                                    │
+                                                    ▼
+[Manager Approval UI] ◄── [Policy Gate] ◄── [Triage & Restock Agent]`,
+    pipeline: [
+      {
+        step: 'Telemetry & POS Ingestion',
+        desc: 'Proposed normalized ingestion boundary for tank sensor readings, delivery manifests, and POS exception logs.',
+      },
+      {
+        step: 'Deterministic Threshold Rules',
+        desc: 'Low-tank alerts and sensor disconnects evaluated deterministically before invoking LLM reasoning.',
+      },
+      {
+        step: 'SOP-Grounded Triage Agent',
+        desc: 'Synthesizes context with indexed vendor SLAs and compliance SOPs to draft reorder or troubleshooting recommendations.',
+      },
+      {
+        step: 'Human-in-the-Loop Approval',
+        desc: 'Requires explicit manager sign-off before dispatching purchase orders or updating operational settings.',
+      },
+    ],
+    decisions: [
+      {
+        title: 'Human-Approved Recommendations vs. Autonomous Execution',
+        choice: 'Explicit approval gates for financial and pricing actions',
+        alternative: 'Autonomous pricing and vendor dispatch',
+        reason:
+          'Fuel margins and compliance obligations carry direct financial risk; AI prepares structured recommendations rather than mutating systems autonomously.',
+      },
+    ],
+    bottlenecks: [
+      {
+        title: 'Legacy POS & Sensor Protocol Fragmentation',
+        solution:
+          'Proposed edge adapter boundary isolating vendor-specific formats behind one canonical event schema.',
       },
     ],
   },
   'career-os': {
     title: 'AI Career Intelligence Platform',
     subtitle: 'Application Tracking & NLP Matcher',
-    classification: 'Prototype',
-    role: 'Author · Full-Stack AI Prototype',
+    classification: 'Functional Prototype',
+    role: 'Full-Stack & NLP Developer',
     summary:
-      'A prototype career tracking and resume-to-role analysis platform combining an Angular 19 Signals/CDK Kanban frontend with a Python FastAPI NLP backend.',
+      'A functional prototype combining an Angular 19 Signals/CDK Kanban application tracker and Chart.js analytics with a FastAPI NLP microservice for PDF resume parsing, skill-gap extraction, and role archetype classification.',
     github: 'https://github.com/chandratej0510/ai-career-platform',
     demo: 'https://ai-career-platform-pink-nine.vercel.app/',
     techStack: ['Angular 19', 'TypeScript', 'Tailwind CSS', 'Chart.js', 'FastAPI', 'Sentence-Transformers', 'pypdf'],
     systemProfile: [
-      { label: 'Stage', value: 'Prototype', sub: 'Microservice repo & Vercel UI' },
-      { label: 'Frontend Architecture', value: 'Angular 19 Signals', sub: 'Standalone components & CDK' },
-      { label: 'NLP Backend', value: 'FastAPI Service', sub: 'Skill extraction & role matching' },
+      { label: 'Implementation Status', value: 'Functional Prototype', sub: 'GitHub repo & Vercel UI' },
+      { label: 'Frontend Architecture', value: 'Angular 19 Signals', sub: 'Kanban CDK & Chart.js' },
+      { label: 'NLP Backend', value: 'FastAPI Service', sub: 'KNOWN_SKILLS regex + MiniLM' },
     ],
-    asciiFlow: `[Angular 19 Dashboard + Kanban] ──► [FastAPI ML Backend]
-             │                               │
-     [Chart.js Analytics]            [pypdf + Ontology Parser]
-                                             │
-                                             ▼
-                                 [Sentence-Transformers Match]`,
+    asciiFlow: `[Angular 19 Kanban + Signals] ──► [FastAPI /api/match]
+             │                             │
+     [Chart.js Analytics]          [pypdf + KNOWN_SKILLS Regex]
+                                           │
+                                           ▼
+                               [all-MiniLM-L6-v2 Cosine + Role Match]`,
     pipeline: [
       {
-        step: 'Application Pipeline State',
-        desc: 'Angular 19 standalone components and Signals manage interactive Kanban transitions and Chart.js analytics.',
+        step: 'Application Tracking UI',
+        desc: 'Angular 19 standalone components and Signals manage interactive Kanban stages and Chart.js analytics.',
       },
       {
-        step: 'Resume & JD Ingestion',
-        desc: 'Uploaded PDF resumes are parsed with pypdf and normalized alongside pasted job descriptions.',
+        step: 'PDF Parsing & Skill Extraction',
+        desc: 'FastAPI extracts text via pypdf and matches against the KNOWN_SKILLS regex ontology to list overlapping and missing skills.',
       },
       {
-        step: 'Skill Extraction & Classification',
-        desc: 'Regex ontology matching identifies present and missing technical skills while semantic similarity classifies role archetypes.',
-      },
-      {
-        step: 'Structured Gap Feedback',
-        desc: 'Returns match scores and missing keyword signals to guide application tailoring.',
+        step: 'Semantic Alignment & Role Archetype',
+        desc: 'Encodes resume and JD via all-MiniLM-L6-v2, computes cosine similarity, and classifies closest role archetype.',
       },
     ],
     decisions: [
       {
-        title: 'Angular Signals vs. Heavy Store Boilerplate',
-        choice: 'Angular 19 Signals + feature services',
-        alternative: 'Full NgRx action/reducer boilerplate',
+        title: 'Ontology Diffs Paired with Embedding Similarity',
+        choice: 'Regex KNOWN_SKILLS extraction alongside cosine similarity',
+        alternative: 'Opaque single similarity score',
         reason:
-          'Signals keep Kanban interactions and dashboard metrics reactive with minimal ceremony and clean module boundaries.',
-      },
-      {
-        title: 'Decoupled FastAPI NLP Microservice',
-        choice: 'Dedicated Python backend for ML inference',
-        alternative: 'Browser-side heuristic matching only',
-        reason:
-          'Separating Python ML dependencies (Sentence-Transformers, pypdf) from the Angular build keeps the frontend lightweight and modular.',
+          'Candidates need concrete missing technologies surfaced explicitly rather than a single opaque percentage.',
       },
     ],
     bottlenecks: [
       {
-        title: 'Unstructured Job Descriptions',
+        title: 'Raw Cosine Range Interpretability',
         solution:
-          'Paired semantic similarity with structured regex ontology extraction so missing concrete skills are surfaced clearly alongside overall alignment.',
+          'Prototype scales raw cosine similarity for UI readability, while productionization should calibrate scores against labeled match percentiles.',
       },
     ],
   },
-  'legal-copilot': {
-    title: 'Legal Contract Copilot',
-    subtitle: 'Auditable Hybrid RAG Prototype',
-    classification: 'Prototype',
-    role: 'Author · RAG Systems Prototype',
+  'resume-screener': {
+    title: 'AI Resume Screener',
+    subtitle: 'Semantic Candidate Ranking',
+    classification: 'Functional Prototype',
+    role: 'Applied AI Developer',
     summary:
-      'An auditable document intelligence prototype built to demonstrate grounded citation verification, hybrid FAISS + BM25 search via Reciprocal Rank Fusion, and pluggable local/cloud model fallback.',
-    github: 'https://github.com/chandratej0510/enterprise-rag-assistant',
-    demo: 'https://enterprise-rag-assistant-gules.vercel.app',
-    techStack: ['FastAPI', 'Next.js 16', 'FAISS', 'BM25', 'SQLite', 'OpenAI API', 'Sentence-Transformers', 'Cross-Encoder'],
+      'A functional prototype ranking multiple uploaded PDF resumes against a job description by extracting 5–35 word technical signal sentences and averaging top-5 sentence cosine similarities.',
+    github: 'https://github.com/chandratej0510/ai-resume-screener',
+    demo: 'https://ai-resume-screener-red-six.vercel.app/',
+    techStack: ['Python', 'FastAPI', 'Sentence-Transformers', 'Angular 18', 'PyTorch', 'pypdf'],
     systemProfile: [
-      { label: 'Stage', value: 'Prototype', sub: 'Includes simulated connectors' },
-      { label: 'Retrieval Strategy', value: 'FAISS + BM25 (RRF)', sub: 'Dense + lexical hybrid fusion' },
-      { label: 'Inference Strategy', value: 'Pluggable Dual-Mode', sub: 'Local PyTorch / OpenAI fallback' },
+      { label: 'Implementation Status', value: 'Functional Prototype', sub: 'Angular 18 + FastAPI' },
+      { label: 'Embedding Model', value: 'all-MiniLM-L6-v2', sub: 'Sentence-level encoding' },
+      { label: 'Scoring Method', value: 'Top-5 Sentence Mean', sub: 'PyTorch util.cos_sim' },
     ],
-    asciiFlow: `[Contract Ingestion] ──► [SQLite Chunks] ──► [Dual Indexing]
-                                                   │
-                                    ┌──────────────┴──────────────┐
-                                    ▼                             ▼
-                              [BM25 Lexical]               [FAISS Dense]
-                                    └──────────────┬──────────────┘
-                                                   ▼
-                                       [Reciprocal Rank Fusion]
-                                                   │
-                                                   ▼
-[Click-to-Scroll Citations] ◄── [Next.js 16] ◄── [Cross-Encoder / LLM]`,
+    asciiFlow: `[Multi-PDF Upload + JD] ──► [Angular 18 UI] ──► [FastAPI /match]
+                                                       │
+                                                       ▼
+                                               [pypdf.PdfReader]
+                                                       │
+                                                       ▼
+                                      [5-35 Word Signal Filter + MiniLM]
+                                                       │
+                                                       ▼
+[Ranked Cards + Highlights] ◄── [JSON Scores] ◄── [Top-5 Mean cos_sim]`,
     pipeline: [
       {
-        step: 'Sectional Document Parsing',
-        desc: 'Extracts contract sections and stores structured document chunks in SQLite.',
+        step: 'PDF Validation & Extraction',
+        desc: 'Validates .pdf extension and extracts text asynchronously using pypdf.PdfReader.',
       },
       {
-        step: 'Dual Indexing (Dense + Lexical)',
-        desc: 'Builds both a FAISS vector index for semantic meaning and a BM25 index for exact clause numbers and legal terms.',
+        step: 'Technical Signal Segmentation',
+        desc: 'Splits text on sentence boundaries and bullets, retaining concise 5–35 word technical signals.',
       },
       {
-        step: 'Reciprocal Rank Fusion & Reranking',
-        desc: 'Merges FAISS and BM25 candidates using RRF, then reranks via local Cross-Encoder or OpenAI fallback.',
-      },
-      {
-        step: 'Citation Grounding & Reader Sync',
-        desc: 'Maps generated answers back to source paragraphs so clicking a citation scrolls directly to the highlighted passage.',
+        step: 'Sentence-Level Cosine Ranking',
+        desc: 'Computes util.cos_sim between job embedding and candidate sentences, averaging top-5 scores and surfacing top-3 bullet highlights.',
       },
     ],
     decisions: [
       {
-        title: 'Hybrid Search (FAISS + BM25) vs. Dense-Only Search',
-        choice: 'Hybrid retrieval merged with RRF',
-        alternative: 'Vector-only semantic similarity',
+        step: '',
+        title: 'Sentence-Level Top-5 Aggregation vs. Whole-Resume Embedding',
+        choice: 'Segment 5–35 word signals and average top-5 cosine matches',
+        alternative: 'Single truncated resume vector',
         reason:
-          'Contract queries often target exact section identifiers or legal terms where lexical BM25 precision complements semantic retrieval.',
-      },
-      {
-        title: 'Infrastructure-Aware Local/Cloud Fallback',
-        choice: 'Runtime check switching between local PyTorch and OpenAI API',
-        alternative: 'Hardcoded local-only or cloud-only dependencies',
-        reason:
-          'Allows local Sentence-Transformers and Cross-Encoder execution when PyTorch is present while falling back cleanly to OpenAI APIs under constrained cloud memory limits.',
-      },
+          'Avoids truncating multi-page resumes at transformer token limits and surfaces exact evidence bullets for recruiters.',
+      } as Decision,
     ],
     bottlenecks: [
       {
-        title: 'Preventing Unverifiable Citations in LLM Answers',
+        title: 'Scanned Image PDFs & Batch Concurrency',
         solution:
-          'Coupled answers with an interactive Legal Document Reader panel that links citations directly to stored chunk positions.',
-      },
-    ],
-  },
-  'gas-station-os': {
-    title: 'AI Gas Station Operating System',
-    subtitle: 'Forecourt Operations Concept Blueprint',
-    classification: 'Proposed Concept',
-    role: 'System Architect · Proposed Concept',
-    summary:
-      'A proposed architectural concept—not yet implemented in production—for helping multi-site or independent fuel station operators unify tank telemetry, POS exception triage, vendor restocking, and human-approved pricing workflows.',
-    techStack: ['Proposed Architecture', 'Event Ingestion', 'RAG SOP Copilot', 'Human-in-the-Loop Controls', 'FastAPI'],
-    systemProfile: [
-      { label: 'Stage', value: 'Proposed Concept', sub: 'Architecture design only' },
-      { label: 'Target Domain', value: 'Forecourt & Retail Ops', sub: 'Fuel & convenience workflows' },
-      { label: 'Safety Model', value: 'Human Approval Gate', sub: 'No autonomous price mutations' },
-    ],
-    asciiFlow: `[POS + Tank Sensors] ──► [Event Normalizer] ──► [Operational State Store]
-                                                        │
-                                                        ▼
-[Shift Manager UI] ◄── [Approval Gate] ◄── [Triage & Restock Agent]`,
-    pipeline: [
-      {
-        step: 'Telemetry & POS Ingestion',
-        desc: 'Proposed normalized ingestion layer for tank level readings, delivery manifests, and POS exception logs.',
-      },
-      {
-        step: 'Operational Context Retrieval',
-        desc: 'Pairs live store metrics with indexed vendor SLAs, compliance checklists, and troubleshooting SOPs.',
-      },
-      {
-        step: 'Recommendation & Triage Agent',
-        desc: 'Drafts reorder quantities, anomaly alerts, and shift handover summaries without directly mutating pricing or hardware.',
-      },
-      {
-        step: 'Human-in-the-Loop Approval',
-        desc: 'Requires explicit manager sign-off before dispatching vendor purchase orders or operational updates.',
-      },
-    ],
-    decisions: [
-      {
-        title: 'Human-Approved Actions vs. Autonomous Execution',
-        choice: 'Recommendation-only outputs with explicit approval gates',
-        alternative: 'Fully autonomous pricing and dispatch',
-        reason:
-          'Fuel margins, regulatory compliance, and vendor orders carry real financial risk; AI should prepare structured decisions for operator approval.',
-      },
-      {
-        title: 'Deterministic Rules Before LLM Reasoning',
-        choice: 'Threshold alerts handled deterministically',
-        alternative: 'Routing every sensor tick through an LLM',
-        reason:
-          'Low-tank thresholds and sensor timeouts belong in deterministic rules; LLMs add value when synthesizing multi-source context and SOP guidance.',
-      },
-    ],
-    bottlenecks: [
-      {
-        title: 'Fragmented Legacy Hardware & POS Protocols',
-        solution:
-          'Proposed edge adapter boundary isolating vendor-specific formats behind a unified event schema before any AI layer touches the data.',
+          'Current prototype validates empty extraction cleanly; scaling beyond small batches requires OCR fallback and background job queues.',
       },
     ],
   },
@@ -369,7 +354,6 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
     >
       {data && (
         <div className="bg-espresso border border-ivory/20 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[86dvh]">
-          {/* Modal Header */}
           <div className="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-ivory/12 bg-walnut">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -378,7 +362,7 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
                 </span>
                 <span
                   className={`px-2 py-0.5 text-[10px] font-mono rounded-full border ${
-                    data.classification === 'Prototype'
+                    data.classification === 'Functional Prototype'
                       ? 'bg-sage/20 text-sage border-sage/40'
                       : 'bg-mustard/15 text-mustard border-mustard/40'
                   }`}
@@ -405,7 +389,6 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
             </button>
           </div>
 
-          {/* Tabs */}
           <div
             role="tablist"
             aria-label="Case study sections"
@@ -427,13 +410,12 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
                 {tab === 'tradeoffs'
                   ? 'Engineering Decisions'
                   : tab === 'solutions'
-                  ? 'Bottlenecks & Solutions'
+                  ? 'Limitations & Mitigations'
                   : tab.charAt(0).toUpperCase() + tab.slice(1)}
               </button>
             ))}
           </div>
 
-          {/* Scrollable Content */}
           <div className="flex-1 p-5 sm:p-6 overflow-y-auto space-y-6">
             {activeTab === 'overview' && (
               <div className="space-y-6">
@@ -447,7 +429,6 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
                   </p>
                 </div>
 
-                {/* System Profile */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {data.systemProfile.map((item) => (
                     <div
@@ -465,7 +446,6 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
                   ))}
                 </div>
 
-                {/* Stack & Verified Links */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-ivory/12">
                   <div>
                     <h4 className="text-xs font-mono uppercase tracking-wider text-taupe mb-3">
@@ -512,7 +492,7 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
                   ) : (
                     <div className="flex flex-col justify-end">
                       <div className="p-3.5 rounded-lg bg-walnut border border-mustard/30 text-xs font-mono text-mustard">
-                        Status: Proposed Concept — architectural blueprint only; no production deployment claimed.
+                        Status: System Design Blueprint — architecture design only.
                       </div>
                     </div>
                   )}
@@ -528,7 +508,7 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
                     <span>Request &amp; Data Flow</span>
                   </h3>
                   <p className="text-xs font-mono text-taupe">
-                    Component topology and sequential execution steps.
+                    Observed repository topology and execution steps.
                   </p>
                 </div>
 
@@ -566,10 +546,10 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
                 <div className="space-y-1">
                   <h3 className="font-serif text-xl font-semibold text-ivory flex items-center gap-2">
                     <Server size={18} className="text-terracotta" aria-hidden="true" />
-                    <span>Architecture Trade-offs</span>
+                    <span>Architecture Decisions &amp; Trade-offs</span>
                   </h3>
                   <p className="text-xs font-mono text-taupe">
-                    Explicit decisions across latency, simplicity, and operational constraints.
+                    Explicit decisions across retrieval precision, dependencies, and maintainability.
                   </p>
                 </div>
 
@@ -614,10 +594,10 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
                 <div className="space-y-1">
                   <h3 className="font-serif text-xl font-semibold text-ivory flex items-center gap-2">
                     <Cpu size={18} className="text-terracotta" aria-hidden="true" />
-                    <span>Engineering Bottlenecks &amp; Mitigations</span>
+                    <span>Known Limitations &amp; Enterprise Mitigations</span>
                   </h3>
                   <p className="text-xs font-mono text-taupe">
-                    Practical failure modes addressed in architecture and implementation.
+                    Observed scope boundaries and requirements for production deployment.
                   </p>
                 </div>
 
@@ -627,11 +607,11 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
                     className="bg-walnut border border-ivory/12 rounded-xl p-5 space-y-3"
                   >
                     <h4 className="font-serif text-lg font-semibold text-mustard">
-                      Challenge: {item.title}
+                      {item.title}
                     </h4>
                     <div className="pl-4 border-l-2 border-sage/60">
                       <span className="font-mono text-[10px] uppercase tracking-wider text-sage block mb-1">
-                        Design Mitigation
+                        Recommended Engineering Mitigation
                       </span>
                       <p className="text-sm text-ivory/85 leading-relaxed">{item.solution}</p>
                     </div>
@@ -641,7 +621,6 @@ export default function CaseStudiesModal({ projectId, onClose }: CaseStudiesModa
             )}
           </div>
 
-          {/* Footer */}
           <div className="px-5 py-3.5 border-t border-ivory/12 bg-walnut flex items-center justify-between text-xs font-mono text-taupe">
             <span>The FDE Chronicles · Technical Dossier</span>
             <span>

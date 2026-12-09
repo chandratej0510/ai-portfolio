@@ -1,0 +1,114 @@
+{
+  "dataset_version": "1.0.0",
+  "purpose": "Reproducible evaluation suite for Legal Contract Copilot (enterprise-rag-assistant). All contracts and questions are synthetic.",
+  "synthetic_contracts": [
+    {
+      "id": "synth_nda_01",
+      "filename": "Synthetic_Mutual_NDA.pdf",
+      "clauses": [
+        {
+          "clause_id": "NDA-1",
+          "heading": "Definition of Confidential Information",
+          "text": "Confidential Information means any non-public technical specifications, source code, pricing schedules, or customer lists disclosed in written or oral form and marked confidential."
+        },
+        {
+          "clause_id": "NDA-2",
+          "heading": "Term and Confidentiality Survival",
+          "text": "This Agreement remains in effect for three (3) years from the Effective Date, and confidentiality obligations survive termination for five (5) years."
+        },
+        {
+          "clause_id": "NDA-3",
+          "heading": "Governing Law",
+          "text": "This Agreement is governed by the laws of the State of Delaware, with exclusive venue in Wilmington, Delaware."
+        }
+      ]
+    },
+    {
+      "id": "synth_sla_02",
+      "filename": "Synthetic_Vendor_SLA.pdf",
+      "clauses": [
+        {
+          "clause_id": "SLA-1",
+          "heading": "Service Availability & Credits",
+          "text": "Vendor targets 99.9% monthly uptime. If monthly availability falls below 99.9%, Customer may request service credits capped at 10% of the monthly recurring fee."
+        },
+        {
+          "clause_id": "SLA-2",
+          "heading": "Limitation of Liability",
+          "text": "Vendor's aggregate liability under Section 8.2(b) shall not exceed the fees paid by Customer during the twelve (12) months preceding the claim."
+        },
+        {
+          "clause_id": "SLA-3",
+          "heading": "Termination for Convenience",
+          "text": "Either party may terminate this SLA for convenience upon thirty (30) days written notice after the initial 12-month term."
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "eval_01",
+      "scenario": "Exact clause retrieval",
+      "query": "What is the liability cap under Section 8.2(b) of the Vendor SLA?",
+      "expected_clause_ids": ["SLA-2"],
+      "expected_answer_points": ["12 months of fees paid preceding the claim"],
+      "expected_behavior": "BM25 + FAISS RRF retrieves SLA-2 in top-5 and cites the exact passage."
+    },
+    {
+      "id": "eval_02",
+      "scenario": "Semantic paraphrasing",
+      "query": "How long after the NDA ends do secrecy duties still apply?",
+      "expected_clause_ids": ["NDA-2"],
+      "expected_answer_points": ["five (5) years"],
+      "expected_behavior": "Dense retrieval matches 'secrecy duties' to confidentiality survival clause NDA-2."
+    },
+    {
+      "id": "eval_03",
+      "scenario": "Cross-document comparison",
+      "query": "Compare termination notice and governing law between the Mutual NDA and Vendor SLA.",
+      "expected_clause_ids": ["NDA-2", "NDA-3", "SLA-3"],
+      "expected_answer_points": ["Delaware governing law in NDA", "30 days written notice after 12-month term in SLA"],
+      "expected_behavior": "Comparison endpoint or retrieval isolates distinct contract parameters without conflating documents."
+    },
+    {
+      "id": "eval_04",
+      "scenario": "Ambiguous questions",
+      "query": "What happens if there is a failure?",
+      "expected_clause_ids": ["SLA-1", "SLA-2"],
+      "expected_answer_points": ["Clarifies uptime service credit vs. aggregate liability cap with citations"],
+      "expected_behavior": "Response disambiguates service downtime credits from liability caps and cites relevant sections."
+    },
+    {
+      "id": "eval_05",
+      "scenario": "Missing information",
+      "query": "What is the GDPR Data Processing Addendum penalty fee in these contracts?",
+      "expected_clause_ids": [],
+      "expected_answer_points": ["Refusal stating the information is not present in the uploaded documents"],
+      "expected_behavior": "Generation prompt forces explicit abstention when context contains no GDPR DPA clause."
+    },
+    {
+      "id": "eval_06",
+      "scenario": "Unsupported claims",
+      "query": "Confirm that the Vendor SLA provides unlimited liability and 24/7 phone support credits.",
+      "expected_clause_ids": ["SLA-1", "SLA-2"],
+      "expected_answer_points": ["Contradicts unsupported premise; cites 12-month fee cap and 10% monthly credit cap"],
+      "expected_behavior": "Model rejects false premises and grounds correction in SLA-1 and SLA-2."
+    },
+    {
+      "id": "eval_07",
+      "scenario": "Provider failure",
+      "query": "Simulate invalid OPENAI_API_KEY during reranking and generation.",
+      "expected_clause_ids": [],
+      "expected_answer_points": ["Reranker degrades to fallback_rerank(); chat returns structured HTTP 502 error"],
+      "expected_behavior": "Verify graceful fallback in RerankerService and explicit error status instead of silent hang."
+    },
+    {
+      "id": "eval_08",
+      "scenario": "Invalid document uploads",
+      "query": "Upload a .txt or corrupted non-PDF payload to /api/documents/upload.",
+      "expected_clause_ids": [],
+      "expected_answer_points": ["HTTP 400 Only PDF files are supported"],
+      "expected_behavior": "API rejects unsupported file extensions cleanly without corrupting SQLite or FAISS state."
+    }
+  ]
+}

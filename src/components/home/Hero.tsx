@@ -32,7 +32,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55 }}
-            className="min-w-0 lg:col-span-7 flex flex-col space-y-7"
+            className="min-w-0 lg:col-span-7 flex flex-col space-y-6"
           >
             {/* Chapter Eyebrow */}
             <div className="inline-flex items-center gap-3 w-fit">
@@ -52,13 +52,16 @@ export default function Hero() {
                 </span>
               </h1>
 
-              {/* Identity & Role */}
-              <div className="pt-2 space-y-1.5 border-l-2 border-sage/60 pl-4">
+              {/* Identity & Positioning */}
+              <div className="pt-2 space-y-2.5 border-l-2 border-sage/60 pl-4">
                 <p className="font-serif text-xl sm:text-2xl font-medium text-ivory">
                   Chandra Teja Akkala
                 </p>
-                <p className="text-sm sm:text-base text-ivory/85 font-medium">
-                  Applied AI Engineer | Forward Deployed Engineering Focus
+                <p className="text-sm sm:text-base text-mustard font-medium">
+                  Applied AI Engineer | Agentic Systems &amp; Forward Deployed Engineering
+                </p>
+                <p className="text-sm sm:text-base text-ivory/82 leading-relaxed max-w-2xl">
+                  Building grounded AI systems, reliable agentic workflows, and enterprise integrations that bridge the gap between AI capabilities and real-world business problems.
                 </p>
                 <p className="font-hand text-2xl text-sage pt-0.5">
                   Less hype. More deployment.
@@ -113,12 +116,12 @@ export default function Hero() {
             </div>
 
             {/* Subtle editorial colophon note */}
-            <div className="pt-4 border-t border-ivory/12 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-taupe">
-              <span>RAG &amp; Hybrid Retrieval</span>
+            <div className="pt-4 border-t border-ivory/12 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-taupe">
+              <span>3.5+ Years Engineering</span>
               <span aria-hidden="true">·</span>
-              <span>Agentic Workflows</span>
+              <span>Hybrid RAG &amp; Agentic Workflows</span>
               <span aria-hidden="true">·</span>
-              <span>FastAPI, Next.js &amp; Angular</span>
+              <span>FastAPI, Next.js &amp; Cloud Integrations</span>
             </div>
           </motion.div>
 
@@ -144,7 +147,7 @@ export default function Hero() {
                 <figcaption className="pt-3 pb-1 px-2 flex items-center justify-between gap-3 text-xs font-mono text-taupe">
                   <span>FIG. 01 — DEPLOYMENT DESK</span>
                   <span className="font-hand text-base text-mustard">
-                    coffee &gt; hype
+                    The demo worked. Now comes the engineering.
                   </span>
                 </figcaption>
               </div>

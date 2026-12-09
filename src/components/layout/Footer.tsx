@@ -65,8 +65,11 @@ export default function Footer() {
             <Link href="#reality" className="hover:text-ivory transition-colors">
               The Reality
             </Link>
-            <Link href="#fde-loading" className="hover:text-ivory transition-colors">
-              FDE Loading
+            <Link href="#fde-lifecycle" className="hover:text-ivory transition-colors">
+              Approach
+            </Link>
+            <Link href="#engineering-evolution" className="hover:text-ivory transition-colors">
+              Engineering Evolution
             </Link>
             <Link href="#projects" className="hover:text-ivory transition-colors">
               Work

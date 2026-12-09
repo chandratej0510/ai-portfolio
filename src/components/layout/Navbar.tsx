@@ -8,7 +8,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 const navLinks = [
   { name: 'Chapter 01', href: '#home' },
   { name: 'The Reality', href: '#reality' },
-  { name: 'FDE Loading', href: '#fde-loading' },
+  { name: 'Approach', href: '#fde-lifecycle' },
+  { name: 'Engineering Evolution', href: '#engineering-evolution' },
   { name: 'Systems', href: '#ai-systems' },
   { name: 'Work', href: '#projects' },
   { name: 'Experience', href: '#experience' },
@@ -64,12 +65,12 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
+        <nav aria-label="Primary navigation" className="hidden xl:flex items-center gap-0.5">
           {navLinks.map((link) => (
             <Link
               key={link.name}
               href={link.href}
-              className="px-3.5 py-2 text-sm text-ivory/80 hover:text-ivory rounded-md hover:bg-ivory/8 transition-colors whitespace-nowrap"
+              className="px-3 py-2 text-sm text-ivory/80 hover:text-ivory rounded-md hover:bg-ivory/8 transition-colors whitespace-nowrap"
             >
               {link.name}
             </Link>
@@ -77,7 +78,7 @@ export default function Navbar() {
         </nav>
 
         {/* Primary CTA */}
-        <div className="hidden lg:flex items-center gap-3 shrink-0">
+        <div className="hidden xl:flex items-center gap-3 shrink-0">
           <Link
             href="#contact"
             className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold rounded-md bg-terracotta text-espresso hover:bg-mustard transition-colors shadow-sm"
@@ -87,10 +88,10 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile / Tablet Menu Button */}
         <button
           type="button"
-          className="lg:hidden inline-flex items-center justify-center p-2.5 rounded-md text-ivory/90 hover:text-ivory hover:bg-ivory/10 border border-ivory/15 transition-colors"
+          className="xl:hidden inline-flex items-center justify-center p-2.5 rounded-md text-ivory/90 hover:text-ivory hover:bg-ivory/10 border border-ivory/15 transition-colors"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
@@ -110,7 +111,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="lg:hidden absolute top-full left-0 w-full bg-walnut border-b border-ivory/15 shadow-2xl"
+            className="xl:hidden absolute top-full left-0 w-full bg-walnut border-b border-ivory/15 shadow-2xl"
           >
             <div className="container mx-auto px-5 py-5 flex flex-col gap-1.5">
               {navLinks.map((link) => (

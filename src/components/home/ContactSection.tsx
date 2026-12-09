@@ -27,7 +27,7 @@ export default function ContactSection() {
               Ready to ship AI that survives contact with production?
             </h2>
             <p className="text-base sm:text-lg text-ivory/80 max-w-2xl mx-auto leading-relaxed">
-              Open to Applied AI Engineer and Forward Deployed Engineering opportunities—building grounded RAG systems, agentic workflows, and full-stack AI interfaces.
+              Open to Applied AI, Generative AI, Agentic AI, and Forward Deployed Engineering opportunities — focused on translating complex business requirements into reliable AI systems.
             </p>
           </div>
 

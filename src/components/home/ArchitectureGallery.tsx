@@ -14,47 +14,77 @@ import {
 const pipelines = [
   {
     id: 'legal-copilot',
-    label: 'Legal Contract Copilot (Prototype)',
+    label: 'Legal Contract Copilot (Functional Prototype)',
     nodes: [
       {
-        title: 'Document Parser',
-        sub: 'Sectional Clause Extraction',
+        title: 'Ingestion & Chunking',
+        sub: 'PyPDFLoader + Splitter (500/50)',
         icon: FileText,
         accent: 'border-ivory/25 text-ivory',
       },
       {
-        title: 'Dual Index',
-        sub: 'FAISS Dense + BM25 Lexical',
+        title: 'Dual Index Store',
+        sub: 'FAISS IndexFlatL2 + SQLite BM25',
         icon: Database,
         accent: 'border-terracotta/50 text-terracotta',
       },
       {
         title: 'RRF & Reranker',
-        sub: 'Cross-Encoder / Cloud Fallback',
+        sub: 'RRF (k=60) + CrossEncoder / LLM',
         icon: Cpu,
         accent: 'border-mustard/50 text-mustard',
       },
       {
-        title: 'Auditable Reader',
-        sub: 'Next.js Citation Highlights',
+        title: 'Citation Grounding',
+        sub: 'Next.js 16 DocumentReader',
         icon: LayoutTemplate,
         accent: 'border-sage/50 text-sage',
       },
     ],
   },
   {
-    id: 'resume-screener',
-    label: 'AI Resume Screener (Prototype)',
+    id: 'gas-station-os',
+    label: 'AI Gas Station OS (System Design Blueprint)',
     nodes: [
       {
-        title: 'PDF Upload',
+        title: 'Forecourt Telemetry',
+        sub: 'POS, Tank & Pump Signals',
+        icon: Gauge,
+        accent: 'border-ivory/25 text-ivory',
+      },
+      {
+        title: 'Operations Graph',
+        sub: 'Deterministic Rules + Inventory',
+        icon: Database,
+        accent: 'border-terracotta/50 text-terracotta',
+      },
+      {
+        title: 'Triage Copilot',
+        sub: 'SOP Retrieval & Restock Drafts',
+        icon: Cpu,
+        accent: 'border-mustard/50 text-mustard',
+      },
+      {
+        title: 'Human Approval Gate',
+        sub: 'Shift & Margin Guardrails',
+        icon: ShieldCheck,
+        accent: 'border-sage/50 text-sage',
+      },
+    ],
+  },
+  {
+    id: 'resume-screener',
+    label: 'AI Resume Screener (Functional Prototype)',
+    nodes: [
+      {
+        title: 'Multipart Upload',
         sub: 'Angular 18 Drag & Drop',
         icon: LayoutTemplate,
         accent: 'border-ivory/25 text-ivory',
       },
       {
-        title: 'pypdf Service',
-        sub: 'Text Extraction & Cleanup',
+        title: 'pypdf + Signal Filter',
+        sub: '5–35 Word Technical Sentences',
         icon: FileText,
         accent: 'border-terracotta/50 text-terracotta',
       },
@@ -65,39 +95,9 @@ const pipelines = [
         accent: 'border-mustard/50 text-mustard',
       },
       {
-        title: 'Cosine Ranking',
-        sub: 'scikit-learn Ranked Output',
+        title: 'Top-5 Cosine Mean',
+        sub: 'Ranked Output + Highlights',
         icon: Database,
-        accent: 'border-sage/50 text-sage',
-      },
-    ],
-  },
-  {
-    id: 'gas-station-os',
-    label: 'AI Gas Station OS (Proposed Concept)',
-    nodes: [
-      {
-        title: 'Forecourt Telemetry',
-        sub: 'POS, Tank & Pump Signals',
-        icon: Gauge,
-        accent: 'border-ivory/25 text-ivory',
-      },
-      {
-        title: 'Operations Graph',
-        sub: 'Inventory & Pricing Rules',
-        icon: Database,
-        accent: 'border-terracotta/50 text-terracotta',
-      },
-      {
-        title: 'Agentic Copilot',
-        sub: 'Anomaly Triage & Restock',
-        icon: Cpu,
-        accent: 'border-mustard/50 text-mustard',
-      },
-      {
-        title: 'Human Approval UI',
-        sub: 'Shift & Margin Guardrails',
-        icon: ShieldCheck,
         accent: 'border-sage/50 text-sage',
       },
     ],
@@ -111,7 +111,7 @@ export default function ArchitectureGallery() {
   return (
     <section
       id="architecture"
-      className="bg-espresso py-20 sm:py-24 border-b border-ivory/12"
+      className="bg-walnut py-20 sm:py-24 border-b border-ivory/12"
     >
       <div className="container mx-auto px-5 sm:px-6 max-w-7xl">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 pb-6 border-b border-ivory/12">
@@ -123,7 +123,7 @@ export default function ArchitectureGallery() {
               Architecture Gallery
             </h2>
             <p className="text-ivory/75 text-base sm:text-lg leading-relaxed">
-              End-to-end data flow across prototypes and proposed architectural concepts.
+              End-to-end data flow across implemented systems and architectural design blueprints.
             </p>
           </div>
 
@@ -138,7 +138,7 @@ export default function ArchitectureGallery() {
                 className={`px-3.5 py-2 rounded-md text-xs font-mono transition-colors border cursor-pointer ${
                   p.id === selectedId
                     ? 'bg-terracotta text-espresso border-terracotta font-semibold'
-                    : 'bg-walnut text-ivory/80 border-ivory/15 hover:border-ivory/35'
+                    : 'bg-espresso text-ivory/80 border-ivory/15 hover:border-ivory/35'
                 }`}
               >
                 {p.label}
@@ -147,7 +147,7 @@ export default function ArchitectureGallery() {
           </div>
         </div>
 
-        <div className="editorial-card-dark rounded-2xl p-6 sm:p-10">
+        <div className="bg-espresso border border-ivory/15 rounded-2xl p-6 sm:p-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
             <h3 className="font-serif text-xl sm:text-2xl font-medium text-ivory">
               {current.label}
@@ -162,10 +162,10 @@ export default function ArchitectureGallery() {
               const Icon = node.icon;
               return (
                 <div key={node.title} className="relative flex flex-col">
-                  <div className="bg-espresso rounded-xl border border-ivory/15 p-5 flex-1 flex flex-col items-start gap-4">
+                  <div className="bg-walnut rounded-xl border border-ivory/15 p-5 flex-1 flex flex-col items-start gap-4">
                     <div className="flex items-center justify-between w-full">
                       <div
-                        className={`w-11 h-11 rounded-lg bg-walnut border flex items-center justify-center ${node.accent}`}
+                        className={`w-11 h-11 rounded-lg bg-espresso border flex items-center justify-center ${node.accent}`}
                       >
                         <Icon size={20} aria-hidden="true" />
                       </div>
@@ -185,7 +185,7 @@ export default function ArchitectureGallery() {
                   {idx < current.nodes.length - 1 && (
                     <div
                       aria-hidden="true"
-                      className="hidden md:flex items-center justify-center absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-walnut border border-ivory/20 text-mustard"
+                      className="hidden md:flex items-center justify-center absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-espresso border border-ivory/20 text-mustard"
                     >
                       <ArrowRight size={13} />
                     </div>
